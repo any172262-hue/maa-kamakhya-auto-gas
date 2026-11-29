@@ -1,5 +1,6 @@
 import React, { useState, useEffect, Suspense, lazy } from 'react';
 import { LanguageProvider } from './context/LanguageContext';
+import ErrorBoundary from './components/ErrorBoundary';
 import MainLayout from './layouts/MainLayout';
 import HomePage from './pages/HomePage';
 
@@ -89,22 +90,24 @@ export default function App() {
   };
 
   return (
-    <LanguageProvider>
-      <MainLayout onNavigateLegal={navigateTo}>
-        <Suspense fallback={<div className="legal-loading-spinner" style={{ minHeight: '60vh' }} />}>
-          {currentPage === 'privacy' && <PrivacyPolicy onBackToHome={() => navigateTo('home')} />}
-          {currentPage === 'terms' && <TermsConditions onBackToHome={() => navigateTo('home')} />}
-          {currentPage === 'about' && <AboutPage onNavigate={navigateTo} />}
-          {currentPage === 'contact' && <ContactPage onNavigate={navigateTo} />}
-          {currentPage.startsWith('service-') && (
-            <ServiceDetailPage 
-              serviceSlug={currentPage.replace('service-', '')} 
-              onNavigate={navigateTo} 
-            />
-          )}
-          {currentPage === 'home' && <HomePage onNavigate={navigateTo} />}
-        </Suspense>
-      </MainLayout>
-    </LanguageProvider>
+    <ErrorBoundary>
+      <LanguageProvider>
+        <MainLayout onNavigateLegal={navigateTo}>
+          <Suspense fallback={<div className="legal-loading-spinner" style={{ minHeight: '60vh' }} />}>
+            {currentPage === 'privacy' && <PrivacyPolicy onBackToHome={() => navigateTo('home')} />}
+            {currentPage === 'terms' && <TermsConditions onBackToHome={() => navigateTo('home')} />}
+            {currentPage === 'about' && <AboutPage onNavigate={navigateTo} />}
+            {currentPage === 'contact' && <ContactPage onNavigate={navigateTo} />}
+            {currentPage.startsWith('service-') && (
+              <ServiceDetailPage 
+                serviceSlug={currentPage.replace('service-', '')} 
+                onNavigate={navigateTo} 
+              />
+            )}
+            {currentPage === 'home' && <HomePage onNavigate={navigateTo} />}
+          </Suspense>
+        </MainLayout>
+      </LanguageProvider>
+    </ErrorBoundary>
   );
 }

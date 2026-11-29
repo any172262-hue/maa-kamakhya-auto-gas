@@ -6,10 +6,11 @@ export default defineConfig(({ command, mode }) => ({
   plugins: [react()],
   server: {
     port: 5173,
-    host: true
+    host: 'localhost'
   },
   build: {
     target: 'es2020',
+    sourcemap: false,
     cssCodeSplit: true,
     rollupOptions: {
       output: {

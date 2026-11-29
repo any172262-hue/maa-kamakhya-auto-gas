@@ -46,11 +46,9 @@ export default function ServiceDetailPage({ serviceSlug, onNavigate, onSelectSer
     setOpenFaqIndex(openFaqIndex === index ? null : index);
   };
 
-  const handleEnquiry = () => {
-    const defaultMsg = `Hello Maa Kamakhya Auto Gas, I am inquiring about: ${content.h1}. Please provide service details, vehicle compatibility, and pricing.`;
-    const encoded = encodeURIComponent(defaultMsg);
-    window.open(`https://wa.me/91${siteConfig.whatsappNumber}?text=${encoded}`, '_blank', 'noopener,noreferrer');
-  };
+  const defaultWhatsAppUrl = `https://wa.me/91${siteConfig.whatsappNumber}?text=${encodeURIComponent(
+    `Hello Maa Kamakhya Auto Gas, I am inquiring about: ${content.h1}. Please provide service details, vehicle compatibility, and pricing.`
+  )}`;
 
   return (
     <div className="service-detail-page">
@@ -101,7 +99,9 @@ export default function ServiceDetailPage({ serviceSlug, onNavigate, onSelectSer
                 variant="primary"
                 size="lg"
                 icon={MessageCircle}
-                onClick={handleEnquiry}
+                href={defaultWhatsAppUrl}
+                target="_blank"
+                rel="noopener noreferrer"
               >
                 {t('common.whatsappChat', {}, 'Contact on WhatsApp')}
               </Button>
@@ -260,7 +260,9 @@ export default function ServiceDetailPage({ serviceSlug, onNavigate, onSelectSer
                   variant="primary"
                   size="lg"
                   icon={MessageCircle}
-                  onClick={handleEnquiry}
+                  href={defaultWhatsAppUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
                 >
                   WhatsApp: +91 {siteConfig.whatsappNumber}
                 </Button>

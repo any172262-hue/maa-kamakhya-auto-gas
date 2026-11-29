@@ -1,4 +1,9 @@
 import { siteConfig } from '../data/siteConfig.js';
+import {
+  sanitizePlainInput,
+  normalizeIndianMobile,
+  VALIDATION_LIMITS
+} from './validation.js';
 
 /**
  * Formats a clean, professional WhatsApp inquiry message for Maa Kamakhya Auto Gas.
@@ -9,34 +14,49 @@ import { siteConfig } from '../data/siteConfig.js';
  * WhatsApp Web format: https://web.whatsapp.com/send?phone=916913910337&text=ENCODED_MESSAGE
  */
 
+function getVerifiedBusinessWhatsAppNumber() {
+  const digits = String(siteConfig.whatsappNumber || '').replace(/\D/g, '');
+  if (!/^[6-9]\d{9}$/.test(digits)) {
+    throw new Error('Verified business WhatsApp number is not configured.');
+  }
+  return `91${digits}`;
+}
+
 export function buildWhatsAppMessage(formData = {}) {
-  if (!formData) return '';
+  if (!formData || typeof formData !== 'object') return '';
 
   // 1. Customer Name
-  const name = (formData.fullName || formData.name || '').trim() || 'Not provided';
+  const name =
+    sanitizePlainInput(formData.fullName || formData.name || '', {
+      maxLength: VALIDATION_LIMITS.NAME_MAX
+    }) || 'Not provided';
 
   // 2. Customer Mobile Number
-  const rawPhone = (formData.phone || formData.mobileNumber || '').trim();
+  const rawPhone = sanitizePlainInput(String(formData.phone || formData.mobileNumber || ''), {
+    maxLength: 20
+  });
   let displayPhone = 'Not provided';
   if (rawPhone) {
-    const cleanDigits = rawPhone.replace(/\D/g, '');
-    if (cleanDigits.length === 10) {
-      displayPhone = `+91 ${cleanDigits}`;
-    } else if (cleanDigits.length === 12 && cleanDigits.startsWith('91')) {
-      displayPhone = `+91 ${cleanDigits.slice(2)}`;
-    } else {
-      displayPhone = rawPhone;
-    }
+    const normalized = normalizeIndianMobile(rawPhone);
+    displayPhone = normalized ? `+91 ${normalized}` : rawPhone;
   }
 
   // 3. Selected Service
-  const service = (formData.serviceType || formData.service || formData.serviceCategory || '').trim() || 'Not provided';
+  const service =
+    sanitizePlainInput(
+      formData.serviceType || formData.service || formData.serviceCategory || '',
+      { maxLength: 120 }
+    ) || 'Not provided';
 
   // 4. Vehicle Model / Make
-  let vehicleModel = (formData.vehicleModel || '').trim();
+  let vehicleModel = sanitizePlainInput(formData.vehicleModel || '', {
+    maxLength: VALIDATION_LIMITS.VEHICLE_MODEL_MAX
+  });
   if (!vehicleModel) {
-    const brand = (formData.carBrand || '').trim();
-    const model = (formData.carModel || formData.model || '').trim();
+    const brand = sanitizePlainInput(formData.carBrand || '', { maxLength: 40 });
+    const model = sanitizePlainInput(formData.carModel || formData.model || '', {
+      maxLength: 60
+    });
     if (brand && model) {
       vehicleModel = model.toLowerCase().startsWith(brand.toLowerCase()) ? model : `${brand} ${model}`;
     } else {
@@ -47,11 +67,16 @@ export function buildWhatsAppMessage(formData = {}) {
 
   // 5. Additional Message & Calculator Estimates
   const additionalParts = [];
-  const calcEstimate = (formData.calculatorEstimate || formData.estimate || '').trim();
+  const calcEstimate = sanitizePlainInput(formData.calculatorEstimate || formData.estimate || '', {
+    maxLength: 300
+  });
   if (calcEstimate) {
     additionalParts.push(`Calculator Estimate: ${calcEstimate}`);
   }
-  const message = (formData.message || formData.additionalRequirements || formData.question || '').trim();
+  const message = sanitizePlainInput(
+    formData.message || formData.additionalRequirements || formData.question || '',
+    { maxLength: VALIDATION_LIMITS.MESSAGE_MAX, multiline: true }
+  );
   if (message && message !== calcEstimate) {
     additionalParts.push(message);
   }
@@ -86,16 +111,18 @@ export function buildWhatsAppMessage(formData = {}) {
  * Builds the official WhatsApp click-to-chat URL using siteConfig.whatsappNumber
  */
 export function buildWhatsAppUrl(formData = {}) {
+  const destination = getVerifiedBusinessWhatsAppNumber();
   const message = buildWhatsAppMessage(formData);
   const encoded = encodeURIComponent(message);
-  return `https://wa.me/91${siteConfig.whatsappNumber}?text=${encoded}`;
+  return `https://wa.me/${destination}?text=${encoded}`;
 }
 
 /**
  * Builds the official WhatsApp Web click-to-chat URL for desktop/web browser fallback
  */
 export function buildWhatsAppWebUrl(formData = {}) {
+  const destination = getVerifiedBusinessWhatsAppNumber();
   const message = buildWhatsAppMessage(formData);
   const encoded = encodeURIComponent(message);
-  return `https://web.whatsapp.com/send?phone=91${siteConfig.whatsappNumber}&text=${encoded}`;
+  return `https://web.whatsapp.com/send?phone=${destination}&text=${encoded}`;
 }

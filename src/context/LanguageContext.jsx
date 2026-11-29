@@ -11,8 +11,8 @@ const getInitialLanguage = () => {
     if (saved && SUPPORTED_LANGUAGES.some((item) => item.code === saved)) {
       return saved;
     }
-  } catch (err) {
-    console.warn("Could not read language from localStorage:", err);
+  } catch {
+    // Graceful fallback if localStorage is restricted or unavailable
   }
   return DEFAULT_LANGUAGE;
 };
@@ -22,14 +22,13 @@ export const LanguageProvider = ({ children }) => {
 
   const setLanguage = useCallback((newLang) => {
     if (!SUPPORTED_LANGUAGES.some((item) => item.code === newLang)) {
-      console.warn(`Unsupported language code: ${newLang}`);
       return;
     }
     setLanguageState(newLang);
     try {
       localStorage.setItem(STORAGE_KEY, newLang);
-    } catch (err) {
-      console.warn("Could not save language to localStorage:", err);
+    } catch {
+      // Non-blocking fallback when storage is unavailable
     }
   }, []);
 

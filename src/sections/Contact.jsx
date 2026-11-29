@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Phone, MessageCircle, MapPin, Navigation, CheckCircle, RefreshCw, Mail, Copy, Check, Globe, AlertCircle, Info } from 'lucide-react';
 import { siteConfig } from '../data/siteConfig';
 import { servicesData } from '../data/services';
@@ -8,6 +8,8 @@ import RevealAnimation from '../components/RevealAnimation';
 import ConfirmationModal from '../components/ConfirmationModal';
 import { buildWhatsAppMessage, buildWhatsAppUrl, buildWhatsAppWebUrl } from '../utils/whatsapp';
 import { getUtmParams } from '../utils/utm';
+import { validateContactField, validateContactEnquiry } from '../utils/validation';
+import { copyTextToClipboard } from '../utils/clipboard';
 
 export default function Contact({ prefilledQuestion = "", onNavigate }) {
   const { t } = useLanguage();
@@ -23,6 +25,7 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isConfirming, setIsConfirming] = useState(false);
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [handoffState, setHandoffState] = useState(null); // 'prepared' | null
   const [cancelledNotice, setCancelledNotice] = useState(false);
@@ -33,11 +36,19 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
   const [lastWhatsAppWebUrl, setLastWhatsAppWebUrl] = useState('');
   const [lastMessageText, setLastMessageText] = useState('');
   const [copiedMessage, setCopiedMessage] = useState(false);
+  const [clipboardError, setClipboardError] = useState(false);
+  const confirmLockRef = useRef(false);
+  const lockTimerRef = useRef(null);
 
   // Capture UTM parameters on mount
   useEffect(() => {
     const utm = getUtmParams();
     setUtmParams(utm);
+    return () => {
+      if (lockTimerRef.current) {
+        clearTimeout(lockTimerRef.current);
+      }
+    };
   }, []);
 
   // Handle prefilled enquiry questions (e.g. from Calculator or Service Cards)
@@ -50,70 +61,21 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
     }
   }, [prefilledQuestion]);
 
-  // Validation function
-  const validateField = (name, value) => {
-    switch (name) {
-      case 'fullName':
-        if (!value || !value.trim()) {
-          return t('contact.errNameRequired', {}, 'Please enter your name.');
-        }
-        if (value.trim().length < 2) {
-          return t('contact.errNameMin', {}, 'Please enter at least 2 characters for your name.');
-        }
-        if (value.trim().length > 80) {
-          return 'Please keep your name under 80 characters.';
-        }
-        return '';
-
-      case 'phone': {
-        const cleanPhone = (value || '').trim().replace(/[\s-]/g, '');
-        if (!cleanPhone) {
-          return t('contact.errPhoneRequired', {}, 'Please enter a valid mobile number.');
-        }
-        // Indian mobile validation: 10 digits starting with 6, 7, 8, or 9
-        if (!/^[6-9]\d{9}$/.test(cleanPhone)) {
-          return t('contact.errPhoneInvalid', {}, 'Please enter a valid mobile number.');
-        }
-        return '';
-      }
-
-      case 'serviceType':
-        if (!value || !value.trim()) {
-          return t('contact.errServiceRequired', {}, 'Please select a service.');
-        }
-        return '';
-
-      case 'termsAccepted':
-        if (!value) {
-          return 'Please accept the Terms & Conditions and Privacy Policy to continue.';
-        }
-        return '';
-
-      default:
-        return '';
-    }
-  };
+  // Centralized validation function
+  const validateField = (name, value) => validateContactField(name, value, t);
 
   const isFullNameValid = !validateField('fullName', formData.fullName);
   const isPhoneValid = !validateField('phone', formData.phone);
   const isServiceValid = !validateField('serviceType', formData.serviceType);
-  const areRequiredFieldsValid = isFullNameValid && isPhoneValid && isServiceValid;
-  const isFormReady = areRequiredFieldsValid && termsAccepted;
+  const isVehicleValid = !validateField('vehicleModel', formData.vehicleModel);
+  const isMessageValid = !validateField('message', formData.message);
+  const areRequiredFieldsValid = isFullNameValid && isPhoneValid && isServiceValid && isVehicleValid && isMessageValid;
+  const isFormReady = areRequiredFieldsValid && termsAccepted === true;
 
   const validateAll = () => {
-    const newErrors = {};
-    const nameErr = validateField('fullName', formData.fullName);
-    const phoneErr = validateField('phone', formData.phone);
-    const serviceErr = validateField('serviceType', formData.serviceType);
-    const termsErr = validateField('termsAccepted', termsAccepted);
-
-    if (nameErr) newErrors.fullName = nameErr;
-    if (phoneErr) newErrors.phone = phoneErr;
-    if (serviceErr) newErrors.serviceType = serviceErr;
-    if (termsErr) newErrors.termsAccepted = termsErr;
-
-    setErrors(newErrors);
-    return Object.keys(newErrors).length === 0;
+    const result = validateContactEnquiry({ ...formData, termsAccepted }, t);
+    setErrors(result.errors);
+    return result.isValid;
   };
 
   const handleChange = (e) => {
@@ -193,57 +155,55 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
   };
 
   const handleCopyMessage = async (textToCopy) => {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(textToCopy);
-      } else {
-        const textarea = document.createElement('textarea');
-        textarea.value = textToCopy;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-      }
+    setClipboardError(false);
+    const result = await copyTextToClipboard(textToCopy);
+    if (result.ok) {
       setCopiedMessage(true);
       setTimeout(() => setCopiedMessage(false), 2500);
-    } catch (e) {
-      console.warn('Clipboard write failed:', e);
+    } else {
+      setClipboardError(true);
     }
   };
 
   const handleConfirmHandoff = (e) => {
-    if (!termsAccepted || isSubmitting) {
+    const validation = validateContactEnquiry({ ...formData, termsAccepted }, t);
+    if (!validation.isValid || isSubmitting || isConfirming || confirmLockRef.current) {
       if (e) e.preventDefault();
+      if (!validation.isValid) {
+        setErrors(validation.errors);
+        setFormSubmitError(true);
+        setIsModalOpen(false);
+      }
       return;
     }
 
-    const sanitizedData = {
-      ...formData,
-      fullName: formData.fullName.trim(),
-      phone: formData.phone.trim(),
-      vehicleModel: formData.vehicleModel.trim(),
-      message: formData.message.trim()
-    };
+    confirmLockRef.current = true;
+    setIsConfirming(true);
 
     try {
-      const messageText = buildWhatsAppMessage(sanitizedData);
-      const targetUrl = buildWhatsAppUrl(sanitizedData);
-      const webUrl = buildWhatsAppWebUrl(sanitizedData);
+      const messageText = buildWhatsAppMessage(validation.sanitizedData);
+      const targetUrl = buildWhatsAppUrl(validation.sanitizedData);
+      const webUrl = buildWhatsAppWebUrl(validation.sanitizedData);
 
       setLastMessageText(messageText);
       setLastWhatsAppUrl(targetUrl);
       setLastWhatsAppWebUrl(webUrl);
       setWhatsappOpenError(false);
+      setClipboardError(false);
       setIsModalOpen(false);
       setIsSubmitting(false);
       setHandoffState('prepared');
     } catch {
+      if (e) e.preventDefault();
       setWhatsappOpenError(true);
       setIsModalOpen(false);
       setIsSubmitting(false);
       setHandoffState('prepared');
+    } finally {
+      lockTimerRef.current = setTimeout(() => {
+        confirmLockRef.current = false;
+        setIsConfirming(false);
+      }, 1500);
     }
   };
 
@@ -664,6 +624,12 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
                         <span>{t('common.callWorkshop', {}, 'Call Us')}: {siteConfig.phoneFormatted}</span>
                       </a>
                     </div>
+                    {clipboardError && (
+                      <p className="field-error-msg" role="alert" style={{ marginTop: '0.5rem' }}>
+                        <AlertCircle size={13} />
+                        <span>Clipboard access is unavailable in this browser. Please tap Open WhatsApp Again or copy your message manually.</span>
+                      </p>
+                    )}
                   </div>
                 )}
               </form>
@@ -677,7 +643,7 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
         isOpen={isModalOpen}
         formData={formData}
         utmData={utmParams}
-        isSubmitting={isSubmitting}
+        isSubmitting={isSubmitting || isConfirming}
         onConfirm={handleConfirmHandoff}
         onEdit={() => {
           setCancelledNotice(false);

@@ -20,6 +20,7 @@ import { runSiteConfigIntegrationTests } from './tests/integration/siteConfig.te
 import { runNavigationIntegrationTests } from './tests/integration/navigation.test.js';
 import { runReviewsUnitTests } from './tests/unit/reviews.test.js';
 import { runUserFlowE2ETests } from './tests/e2e/userFlow.test.js';
+import { runSecurityUnitTests } from './tests/unit/security.test.js';
 
 let passedTests = 0;
 let totalTests = 0;
@@ -208,6 +209,8 @@ function checkHttp(urlPath) {
 }
 
 async function runHttpChecks() {
+  await runSecurityUnitTests();
+  console.log('');
   const rootRes = await checkHttp('/');
   const isServerRunning = rootRes.statusCode === 200;
 

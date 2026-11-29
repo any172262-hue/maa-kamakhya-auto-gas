@@ -39,11 +39,13 @@ export default function CustomerReviews() {
   const [comment, setComment] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [formErrors, setFormErrors] = useState({});
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitMessage, setSubmitMessage] = useState('');
 
   const modalRef = useRef(null);
   const triggerRef = useRef(null);
+  const submitLockRef = useRef(false);
 
   // Load reviews on mount
   useEffect(() => {
@@ -106,26 +108,35 @@ export default function CustomerReviews() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
+    if (isSubmitting || submitLockRef.current) return;
+
+    submitLockRef.current = true;
+    setIsSubmitting(true);
     setFormErrors({});
 
-    const result = submitReview({
-      name,
-      rating,
-      comment,
-      service,
-      honeypot
-    });
+    try {
+      const result = submitReview({
+        name,
+        rating,
+        comment,
+        service,
+        honeypot
+      });
 
-    if (!result.success) {
-      if (result.errors) {
-        setFormErrors(result.errors);
+      if (!result.success) {
+        if (result.errors) {
+          setFormErrors(result.errors);
+        }
+        return;
       }
-      return;
-    }
 
-    setSubmitSuccess(true);
-    setSubmitMessage(result.message);
-    setPendingReviews(getPendingReviews());
+      setSubmitSuccess(true);
+      setSubmitMessage(result.message);
+      setPendingReviews(getPendingReviews());
+    } finally {
+      submitLockRef.current = false;
+      setIsSubmitting(false);
+    }
   };
 
   const handleApprove = (id) => {
@@ -394,10 +405,10 @@ export default function CustomerReviews() {
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="modal-body review-form">
-                {formErrors.rateLimit && (
-                  <div className="alert-box alert-warning">
+                {(formErrors.rateLimit || formErrors.storage || formErrors.form) && (
+                  <div className="alert-box alert-warning" role="alert">
                     <AlertCircle size={16} className="alert-icon" />
-                    <span>{formErrors.rateLimit}</span>
+                    <span>{formErrors.rateLimit || formErrors.storage || formErrors.form}</span>
                   </div>
                 )}
 
@@ -527,10 +538,11 @@ export default function CustomerReviews() {
                   </button>
                   <button
                     type="submit"
+                    disabled={isSubmitting}
                     className="btn btn-primary btn-md"
                   >
                     <Send size={16} className="mr-2" />
-                    <span>{t('reviews.submitReview', {}, 'Submit Review')}</span>
+                    <span>{isSubmitting ? t('common.loading', {}, 'Submitting...') : t('reviews.submitReview', {}, 'Submit Review')}</span>
                   </button>
                 </div>
               </form>

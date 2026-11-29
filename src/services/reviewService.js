@@ -6,6 +6,12 @@
  * input validation, anti-spam safeguards, and pending review moderation.
  */
 
+import {
+  VALIDATION_LIMITS,
+  ALLOWED_REVIEW_SERVICES,
+  isValidStoredReview
+} from '../utils/validation.js';
+
 const STORAGE_KEY_APPROVED = 'mka_approved_reviews';
 const STORAGE_KEY_PENDING = 'mka_pending_reviews';
 const STORAGE_KEY_RATE_LIMIT = 'mka_last_review_submit';
@@ -79,11 +85,20 @@ export function calculateRatingSummary(reviews = []) {
 /**
  * Validates review submission inputs.
  */
-export function validateReviewInput({ name, rating, comment, honeypot }) {
+export function validateReviewInput(input) {
+  if (!input || typeof input !== 'object' || Array.isArray(input)) {
+    return {
+      isValid: false,
+      isSpam: false,
+      errors: { form: 'Please enter valid review details.' }
+    };
+  }
+
+  const { name, rating, comment, honeypot } = input;
   const errors = {};
 
   // Honeypot check: If the hidden honeypot field is filled, flag as bot/spam
-  if (honeypot && String(honeypot).trim() !== '') {
+  if (honeypot !== undefined && honeypot !== null && String(honeypot).trim() !== '') {
     return {
       isValid: false,
       isSpam: true,
@@ -95,15 +110,21 @@ export function validateReviewInput({ name, rating, comment, honeypot }) {
   const trimmedName = typeof name === 'string' ? name.trim() : '';
   if (!trimmedName) {
     errors.name = 'Please enter your name.';
-  } else if (trimmedName.length < 2) {
+  } else if (trimmedName.length < VALIDATION_LIMITS.REVIEW_NAME_MIN) {
     errors.name = 'Name must be at least 2 characters long.';
-  } else if (trimmedName.length > 50) {
+  } else if (trimmedName.length > VALIDATION_LIMITS.REVIEW_NAME_MAX) {
     errors.name = 'Name cannot exceed 50 characters.';
   }
 
   // Rating validation: integer between 1 and 5
   const numRating = Number(rating);
-  if (!numRating || !Number.isInteger(numRating) || numRating < 1 || numRating > 5) {
+  if (
+    typeof rating === 'boolean' ||
+    !Number.isFinite(numRating) ||
+    !Number.isInteger(numRating) ||
+    numRating < 1 ||
+    numRating > 5
+  ) {
     errors.rating = 'Please select a star rating between 1 and 5.';
   }
 
@@ -111,9 +132,9 @@ export function validateReviewInput({ name, rating, comment, honeypot }) {
   const trimmedComment = typeof comment === 'string' ? comment.trim() : '';
   if (!trimmedComment) {
     errors.comment = 'Please share your experience.';
-  } else if (trimmedComment.length < 10) {
+  } else if (trimmedComment.length < VALIDATION_LIMITS.REVIEW_COMMENT_MIN) {
     errors.comment = 'Your review must be at least 10 characters long.';
-  } else if (trimmedComment.length > 1000) {
+  } else if (trimmedComment.length > VALIDATION_LIMITS.REVIEW_COMMENT_MAX) {
     errors.comment = 'Your review cannot exceed 1000 characters.';
   }
 
@@ -126,14 +147,23 @@ export function validateReviewInput({ name, rating, comment, honeypot }) {
 
 /**
  * Checks client rate limit (cooldown period of 5 minutes between submissions).
+ * Note: Client-side cooldown is an abuse-deterrence UX safeguard only, not server security.
  */
 export function checkRateLimit(cooldownMs = 300000) {
   try {
+    if (typeof localStorage === 'undefined') {
+      return { allowed: true, waitSeconds: 0 };
+    }
     const lastSubmit = localStorage.getItem(STORAGE_KEY_RATE_LIMIT);
     if (!lastSubmit) return { allowed: true, waitSeconds: 0 };
-    
-    const elapsed = Date.now() - Number(lastSubmit);
-    if (elapsed < cooldownMs) {
+
+    const timestamp = Number(lastSubmit);
+    if (!Number.isFinite(timestamp) || timestamp <= 0) {
+      return { allowed: true, waitSeconds: 0 };
+    }
+
+    const elapsed = Date.now() - timestamp;
+    if (elapsed >= 0 && elapsed < cooldownMs) {
       const waitSeconds = Math.ceil((cooldownMs - elapsed) / 1000);
       return { allowed: false, waitSeconds };
     }
@@ -144,14 +174,17 @@ export function checkRateLimit(cooldownMs = 300000) {
 }
 
 /**
- * Retrieves approved reviews from storage.
+ * Retrieves approved reviews from storage, filtering out any malformed entries.
  */
 export function getApprovedReviews() {
   try {
+    if (typeof localStorage === 'undefined') return DEFAULT_APPROVED_REVIEWS;
     const raw = localStorage.getItem(STORAGE_KEY_APPROVED);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed)) {
+        return parsed.filter(isValidStoredReview);
+      }
     }
   } catch {
     // Return empty array if storage inaccessible or corrupt
@@ -160,14 +193,17 @@ export function getApprovedReviews() {
 }
 
 /**
- * Retrieves pending reviews awaiting moderation.
+ * Retrieves pending reviews awaiting moderation, filtering out malformed entries.
  */
 export function getPendingReviews() {
   try {
+    if (typeof localStorage === 'undefined') return [];
     const raw = localStorage.getItem(STORAGE_KEY_PENDING);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed)) return parsed;
+      if (Array.isArray(parsed)) {
+        return parsed.filter(isValidStoredReview);
+      }
     }
   } catch {
     // Return empty array
@@ -179,7 +215,17 @@ export function getPendingReviews() {
  * Submits a new customer review.
  * All submissions are initially marked as 'pending' for moderation.
  */
-export function submitReview({ name, rating, comment, service, honeypot }) {
+export function submitReview(payload) {
+  if (!payload || typeof payload !== 'object' || Array.isArray(payload)) {
+    return {
+      success: false,
+      isSpam: false,
+      errors: { form: 'Please enter valid review details.' }
+    };
+  }
+
+  const { name, rating, comment, service, honeypot } = payload;
+
   // 1. Spam & input validation
   const validation = validateReviewInput({ name, rating, comment, honeypot });
   if (!validation.isValid) {
@@ -202,13 +248,18 @@ export function submitReview({ name, rating, comment, service, honeypot }) {
     };
   }
 
-  // 3. Create sanitized review record
+  // 3. Create sanitized review record with allowlisted service category
+  const cleanService =
+    typeof service === 'string' && ALLOWED_REVIEW_SERVICES.includes(service.trim())
+      ? service.trim()
+      : 'CNG / LPG Service';
+
   const newReview = {
     id: `rev_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
     name: sanitizeText(name),
     rating: Number(rating),
     comment: sanitizeText(comment),
-    service: service ? sanitizeText(service) : 'CNG / LPG Service',
+    service: sanitizeText(cleanService),
     createdAt: new Date().toISOString(),
     status: 'pending',
     isVerified: false
@@ -216,12 +267,28 @@ export function submitReview({ name, rating, comment, service, honeypot }) {
 
   // 4. Save to pending moderation queue
   try {
+    if (typeof localStorage === 'undefined') {
+      return {
+        success: false,
+        isStorageError: true,
+        errors: {
+          storage: 'Browser storage is currently unavailable. Please review us on Google Maps instead.'
+        }
+      };
+    }
     const pending = getPendingReviews();
     pending.unshift(newReview);
-    localStorage.setItem(STORAGE_KEY_PENDING, JSON.stringify(pending));
+    const boundedPending = pending.slice(0, VALIDATION_LIMITS.MAX_STORED_REVIEWS);
+    localStorage.setItem(STORAGE_KEY_PENDING, JSON.stringify(boundedPending));
     localStorage.setItem(STORAGE_KEY_RATE_LIMIT, String(Date.now()));
-  } catch (err) {
-    console.error('Failed to store pending review:', err);
+  } catch {
+    return {
+      success: false,
+      isStorageError: true,
+      errors: {
+        storage: 'Unable to save your review in this browser. Storage may be disabled or full.'
+      }
+    };
   }
 
   return {
@@ -235,11 +302,17 @@ export function submitReview({ name, rating, comment, service, honeypot }) {
  * Approves a pending review for public display.
  */
 export function approveReview(reviewId) {
+  if (typeof reviewId !== 'string' || !reviewId.trim()) {
+    return { success: false, error: 'Invalid review reference.' };
+  }
   try {
+    if (typeof localStorage === 'undefined') {
+      return { success: false, error: 'Browser storage is unavailable.' };
+    }
     const pending = getPendingReviews();
     const index = pending.findIndex((r) => r.id === reviewId);
-    
-    if (index === -1) return { success: false, error: 'Review not found' };
+
+    if (index === -1) return { success: false, error: 'Review not found.' };
 
     const [approvedItem] = pending.splice(index, 1);
     approvedItem.status = 'approved';
@@ -247,17 +320,18 @@ export function approveReview(reviewId) {
 
     const approved = getApprovedReviews();
     approved.unshift(approvedItem);
+    const boundedApproved = approved.slice(0, VALIDATION_LIMITS.MAX_STORED_REVIEWS);
 
     localStorage.setItem(STORAGE_KEY_PENDING, JSON.stringify(pending));
-    localStorage.setItem(STORAGE_KEY_APPROVED, JSON.stringify(approved));
+    localStorage.setItem(STORAGE_KEY_APPROVED, JSON.stringify(boundedApproved));
 
     return {
       success: true,
-      approvedReviews: approved,
-      summary: calculateRatingSummary(approved)
+      approvedReviews: boundedApproved,
+      summary: calculateRatingSummary(boundedApproved)
     };
-  } catch (err) {
-    return { success: false, error: err.message };
+  } catch {
+    return { success: false, error: 'Unable to update review storage.' };
   }
 }
 
@@ -265,13 +339,19 @@ export function approveReview(reviewId) {
  * Rejects/dismisses a pending review.
  */
 export function rejectReview(reviewId) {
+  if (typeof reviewId !== 'string' || !reviewId.trim()) {
+    return { success: false, error: 'Invalid review reference.' };
+  }
   try {
+    if (typeof localStorage === 'undefined') {
+      return { success: false, error: 'Browser storage is unavailable.' };
+    }
     const pending = getPendingReviews();
     const filtered = pending.filter((r) => r.id !== reviewId);
     localStorage.setItem(STORAGE_KEY_PENDING, JSON.stringify(filtered));
     return { success: true, pendingReviews: filtered };
-  } catch (err) {
-    return { success: false, error: err.message };
+  } catch {
+    return { success: false, error: 'Unable to update review storage.' };
   }
 }
 
@@ -279,7 +359,13 @@ export function rejectReview(reviewId) {
  * Deletes an existing approved review.
  */
 export function deleteApprovedReview(reviewId) {
+  if (typeof reviewId !== 'string' || !reviewId.trim()) {
+    return { success: false, error: 'Invalid review reference.' };
+  }
   try {
+    if (typeof localStorage === 'undefined') {
+      return { success: false, error: 'Browser storage is unavailable.' };
+    }
     const approved = getApprovedReviews();
     const filtered = approved.filter((r) => r.id !== reviewId);
     localStorage.setItem(STORAGE_KEY_APPROVED, JSON.stringify(filtered));
@@ -288,7 +374,7 @@ export function deleteApprovedReview(reviewId) {
       approvedReviews: filtered,
       summary: calculateRatingSummary(filtered)
     };
-  } catch (err) {
-    return { success: false, error: err.message };
+  } catch {
+    return { success: false, error: 'Unable to update review storage.' };
   }
 }

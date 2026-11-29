@@ -1,7 +1,8 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Edit3, MessageCircle, X, FileText, Copy, Check } from 'lucide-react';
+import { Edit3, MessageCircle, X, FileText, Copy, Check, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import { buildWhatsAppMessage, buildWhatsAppUrl } from '../utils/whatsapp';
+import { copyTextToClipboard } from '../utils/clipboard';
 import Button from './Button';
 import HoldToCancelButton from './HoldToCancelButton';
 
@@ -18,6 +19,7 @@ export default function ConfirmationModal({
   const { t } = useLanguage();
   const modalRef = useRef(null);
   const [modalCopied, setModalCopied] = useState(false);
+  const [modalClipboardError, setModalClipboardError] = useState(false);
   const [earlyReleaseNotice, setEarlyReleaseNotice] = useState(false);
 
   useEffect(() => {
@@ -57,23 +59,13 @@ export default function ConfirmationModal({
   const displayMessage = normalizedData.message || 'No additional message provided.';
 
   const handleCopyModalMessage = async () => {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        await navigator.clipboard.writeText(fullMessageText);
-      } else {
-        const textarea = document.createElement('textarea');
-        textarea.value = fullMessageText;
-        textarea.style.position = 'fixed';
-        textarea.style.opacity = '0';
-        document.body.appendChild(textarea);
-        textarea.select();
-        document.execCommand('copy');
-        document.body.removeChild(textarea);
-      }
+    setModalClipboardError(false);
+    const result = await copyTextToClipboard(fullMessageText);
+    if (result.ok) {
       setModalCopied(true);
       setTimeout(() => setModalCopied(false), 2500);
-    } catch {
-      // Clipboard unsupported
+    } else {
+      setModalClipboardError(true);
     }
   };
 
@@ -185,6 +177,12 @@ export default function ConfirmationModal({
             </button>
           </div>
           <pre className="confirm-full-message-content">{fullMessageText}</pre>
+          {modalClipboardError && (
+            <p className="field-error-msg" role="alert" style={{ padding: '0 0.75rem 0.5rem' }}>
+              <AlertCircle size={13} />
+              <span>Clipboard access is unavailable. Please select and copy the message above manually.</span>
+            </p>
+          )}
         </div>
 
         <div className="confirm-modal-reminder">

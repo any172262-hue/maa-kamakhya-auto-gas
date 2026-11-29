@@ -642,23 +642,9 @@ servicePages.forEach((page) => {
   console.log(`✓ Generated crawlable page: dist/${page.path}/index.html`);
 });
 
-// Generate 404.html with GitHub Pages SPA redirect
-const spaRedirectScript = `
-    <script>
-      (function() {
-        var base = '/maa-kamakhya-auto-gas/';
-        var path = window.location.pathname;
-        if (path.indexOf(base) === 0) {
-          var segment = path.slice(base.length);
-          if (segment.endsWith('/')) segment = segment.slice(0, -1);
-          if (segment && segment.indexOf('.') === -1) {
-            window.location.replace(base + '#/' + segment + window.location.search);
-          }
-        }
-      })();
-    </script>
-`;
-const fallback404 = template.replace('</head>', `${spaRedirectScript}</head>`);
+// Generate 404.html with CSP-compliant external GitHub Pages SPA redirect
+const spaRedirectTag = '    <script src="/maa-kamakhya-auto-gas/spa-redirect.js"></script>\n';
+const fallback404 = template.replace('</head>', `${spaRedirectTag}</head>`);
 fs.writeFileSync(path.join(distDir, '404.html'), fallback404, 'utf8');
 console.log('✓ Generated SPA fallback: dist/404.html');
 

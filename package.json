@@ -10,16 +10,13 @@
     "test": "node test-suite.js"
   },
   "dependencies": {
-    "lucide-react": "^1.16.0",
+    "lucide-react": "^1.84.0",
     "react": "^18.3.1",
     "react-dom": "^18.3.1"
   },
   "devDependencies": {
-    "@vitejs/plugin-react": "^4.3.4",
-    "sharp": "^0.35.5",
-    "vite": "^5.4.11"
-  },
-  "overrides": {
-    "esbuild": "^0.25.0"
+    "@vitejs/plugin-react": "^4.7.0",
+    "sharp": "^0.35.6",
+    "vite": "^6.4.6"
   }
 }

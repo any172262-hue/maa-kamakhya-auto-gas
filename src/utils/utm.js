@@ -13,6 +13,22 @@ function sanitizeUtmValue(val) {
   return val.replace(/[^\w\s.-]/g, '').trim().slice(0, 60);
 }
 
+function sanitizeUtmObject(rawObj) {
+  if (!rawObj || typeof rawObj !== 'object' || Array.isArray(rawObj)) {
+    return {};
+  }
+  const clean = {};
+  for (const key of UTM_KEYS) {
+    if (Object.prototype.hasOwnProperty.call(rawObj, key)) {
+      const sanitized = sanitizeUtmValue(rawObj[key]);
+      if (sanitized) {
+        clean[key] = sanitized;
+      }
+    }
+  }
+  return clean;
+}
+
 export function captureUtmParams() {
   if (typeof window === 'undefined') return {};
 
@@ -38,10 +54,10 @@ export function captureUtmParams() {
     // Fall back to existing session attribution if present
     const stored = sessionStorage.getItem(STORAGE_KEY);
     if (stored) {
-      return JSON.parse(stored);
+      return sanitizeUtmObject(JSON.parse(stored));
     }
-  } catch (err) {
-    // Non-blocking fallback for restricted environments
+  } catch {
+    // Non-blocking fallback for restricted environments or malformed storage
   }
 
   return {};
@@ -52,10 +68,10 @@ export function getUtmParams() {
   try {
     const stored = sessionStorage.getItem(STORAGE_KEY);
     if (stored) {
-      return JSON.parse(stored);
+      return sanitizeUtmObject(JSON.parse(stored));
     }
-  } catch (e) {
-    // ignore
+  } catch {
+    // Graceful fallback if storage is inaccessible or contains malformed JSON
   }
   return captureUtmParams();
 }

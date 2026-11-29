@@ -1,21 +1,33 @@
 import { useState, useMemo } from 'react';
 import { calculateFuelCosts, VEHICLE_PRESETS } from '../utils/calculator';
+import { sanitizeCalculatorNumber, VALIDATION_LIMITS } from '../utils/validation';
 
 export function useSavingsCalculator(initialValues = {}) {
-  const [distance, setDistance] = useState(initialValues.distance ?? 5000);
-  const [petrolPrice, setPetrolPrice] = useState(initialValues.petrolPrice ?? 107);
-  const [cngPrice, setCngPrice] = useState(initialValues.cngPrice ?? 91);
-  const [petrolMileage, setPetrolMileage] = useState(initialValues.petrolMileage ?? 15);
-  const [cngMileage, setCngMileage] = useState(initialValues.cngMileage ?? 27);
+  const limits = VALIDATION_LIMITS.CALCULATOR;
+  const [distance, setDistance] = useState(
+    sanitizeCalculatorNumber(initialValues.distance, { ...limits.distance, fallback: limits.distance.default })
+  );
+  const [petrolPrice, setPetrolPrice] = useState(
+    sanitizeCalculatorNumber(initialValues.petrolPrice, { ...limits.petrolPrice, fallback: limits.petrolPrice.default })
+  );
+  const [cngPrice, setCngPrice] = useState(
+    sanitizeCalculatorNumber(initialValues.cngPrice, { ...limits.cngPrice, fallback: limits.cngPrice.default })
+  );
+  const [petrolMileage, setPetrolMileage] = useState(
+    sanitizeCalculatorNumber(initialValues.petrolMileage, { ...limits.petrolMileage, fallback: limits.petrolMileage.default })
+  );
+  const [cngMileage, setCngMileage] = useState(
+    sanitizeCalculatorNumber(initialValues.cngMileage, { ...limits.cngMileage, fallback: limits.cngMileage.default })
+  );
   const [activePreset, setActivePreset] = useState('commercial');
 
   const results = useMemo(() => {
     return calculateFuelCosts({
-      distance: Number(distance) || 0,
-      petrolPrice: Number(petrolPrice) || 0,
-      cngPrice: Number(cngPrice) || 0,
-      petrolMileage: Number(petrolMileage) || 1,
-      cngMileage: Number(cngMileage) || 1
+      distance: distance === '' ? 0 : distance,
+      petrolPrice,
+      cngPrice,
+      petrolMileage,
+      cngMileage
     });
   }, [distance, petrolPrice, cngPrice, petrolMileage, cngMileage]);
 
@@ -25,29 +37,33 @@ export function useSavingsCalculator(initialValues = {}) {
       return;
     }
     const num = Number(val);
-    if (isNaN(num)) return;
-    setDistance(num);
+    if (!Number.isFinite(num)) return;
+    setDistance(Math.min(limits.distance.max, Math.max(0, num)));
   };
 
   const handlePetrolPriceChange = (val) => {
-    const num = Math.max(1, Math.min(300, Number(val) || 0));
-    setPetrolPrice(num);
+    const raw = Number(val);
+    if (!Number.isFinite(raw)) return;
+    setPetrolPrice(Math.max(1, Math.min(300, raw)));
   };
 
   const handleCngPriceChange = (val) => {
-    const num = Math.max(1, Math.min(300, Number(val) || 0));
-    setCngPrice(num);
+    const raw = Number(val);
+    if (!Number.isFinite(raw)) return;
+    setCngPrice(Math.max(1, Math.min(300, raw)));
   };
 
   const handlePetrolMileageChange = (val) => {
-    const num = Math.max(1, Math.min(100, Number(val) || 1));
-    setPetrolMileage(num);
+    const raw = Number(val);
+    if (!Number.isFinite(raw)) return;
+    setPetrolMileage(Math.max(0.5, Math.min(100, raw)));
     setActivePreset('custom');
   };
 
   const handleCngMileageChange = (val) => {
-    const num = Math.max(1, Math.min(100, Number(val) || 1));
-    setCngMileage(num);
+    const raw = Number(val);
+    if (!Number.isFinite(raw)) return;
+    setCngMileage(Math.max(0.5, Math.min(100, raw)));
     setActivePreset('custom');
   };
 

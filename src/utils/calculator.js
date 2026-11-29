@@ -1,3 +1,5 @@
+import { sanitizeCalculatorNumber, VALIDATION_LIMITS } from './validation.js';
+
 /**
  * Preset vehicle profiles for quick calculation
  */
@@ -50,12 +52,13 @@ export function calculateFuelCosts({
   cngPrice = 91,
   petrolMileage = 15,
   cngMileage = 27
-}) {
-  const dist = Math.max(0, Number(distance) || 0);
-  const pPrice = Math.max(0, Number(petrolPrice) || 0);
-  const cPrice = Math.max(0, Number(cngPrice) || 0);
-  const pMileage = Math.max(0.1, Number(petrolMileage) || 0.1);
-  const cMileage = Math.max(0.1, Number(cngMileage) || 0.1);
+} = {}) {
+  const limits = VALIDATION_LIMITS.CALCULATOR;
+  const dist = sanitizeCalculatorNumber(distance, { min: limits.distance.min, max: limits.distance.max, fallback: 0 });
+  const pPrice = sanitizeCalculatorNumber(petrolPrice, { min: limits.petrolPrice.min, max: limits.petrolPrice.max, fallback: 0 });
+  const cPrice = sanitizeCalculatorNumber(cngPrice, { min: limits.cngPrice.min, max: limits.cngPrice.max, fallback: 0 });
+  const pMileage = sanitizeCalculatorNumber(petrolMileage, { min: limits.petrolMileage.min, max: limits.petrolMileage.max, fallback: limits.petrolMileage.min });
+  const cMileage = sanitizeCalculatorNumber(cngMileage, { min: limits.cngMileage.min, max: limits.cngMileage.max, fallback: limits.cngMileage.min });
 
   const petrolCost = Math.round((dist / pMileage) * pPrice);
   const cngCost = Math.round((dist / cMileage) * cPrice);
