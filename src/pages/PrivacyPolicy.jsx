@@ -116,7 +116,22 @@ export default function PrivacyPolicy({ onBackToHome }) {
         </section>
 
         <section className="legal-section">
-          <h2>6. Contact Details</h2>
+          <h2>6. Age and Children&apos;s Privacy</h2>
+          <p>
+            Our website is intended for general audiences. We ask individuals submitting enquiries to be 18 years or older. If you are under 18, please ask your parent or legal guardian to contact us and submit the enquiry on your behalf. We take care to handle personal information responsibly and do not intentionally seek unnecessary personal information from children.
+          </p>
+          <ul>
+            <li>
+              <strong>No Unnecessary Age Data Collected:</strong> Our enquiry form and fuel savings calculator do not collect dates of birth, identity documents, or unnecessary age-verification records.
+            </li>
+            <li>
+              <strong>Self-Declaration Notice Limitation:</strong> The age confirmation checkbox on the Contact Us form reminds younger visitors to involve a parent or guardian; it is a self-declaration notice only and does not act as verified parental consent where legally required.
+            </li>
+          </ul>
+        </section>
+
+        <section className="legal-section">
+          <h2>7. Contact Details</h2>
           <div className="legal-contact-box">
             <p><strong>Business Name:</strong> {siteConfig.legalName}</p>
             <p><strong>Address:</strong> {siteConfig.address}</p>
@@ -129,7 +144,7 @@ export default function PrivacyPolicy({ onBackToHome }) {
 
         <section className="legal-section legal-review-notice">
           <p>
-            <strong>Note for Business Owner Confirmation:</strong> This Privacy Policy describes how the current website works. Operating hours, legal contact details, analytics preferences, and cookie policy details are flagged for final review and approval by the owner of Maa Kamakhya Auto Gas.
+            <strong>Note for Business Owner Confirmation:</strong> This Privacy Policy describes how the current website works. Operating hours, legal contact details, analytics preferences, cookie notices, and review against applicable Indian privacy laws (including DPDP Act requirements) remain flagged for final confirmation by the owner of Maa Kamakhya Auto Gas.
           </p>
         </section>
       </div>

@@ -351,6 +351,10 @@ const servicePages = [
       {
         title: 'Customer Data Handling & WhatsApp Communications',
         desc: 'When you submit an inquiry form or initiate a WhatsApp discussion, we only collect contact details necessary to answer your technical and pricing queries. We never sell or distribute customer contact details to third parties.'
+      },
+      {
+        title: "Age and Children's Privacy",
+        desc: 'Our website is intended for general audiences. We ask individuals submitting enquiries to be 18 years or older. If you are under 18, please ask your parent or legal guardian to contact us and submit the enquiry on your behalf. We take care to handle personal information responsibly and do not intentionally seek unnecessary personal information from children.'
       }
     ],
     faqs: [],
@@ -375,6 +379,10 @@ const servicePages = [
       {
         title: '2. Fuel Savings Calculator Disclaimer',
         desc: 'Any fuel cost comparisons on this website are rough estimates based on the distance, fuel prices, and mileage figures you enter. Actual mileage depends on vehicle condition, driving style, traffic, and road conditions.'
+      },
+      {
+        title: 'Age Requirements',
+        desc: 'Visitors of all ages may browse this website. Enquiries involving personal information should be submitted by individuals aged 18 or older. Individuals under 18 should ask a parent or legal guardian to submit enquiries on their behalf.'
       }
     ],
     faqs: [],

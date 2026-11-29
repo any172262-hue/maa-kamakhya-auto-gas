@@ -21,6 +21,7 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
     message: ''
   });
 
+  const [ageConfirmed, setAgeConfirmed] = useState(false);
   const [termsAccepted, setTermsAccepted] = useState(false);
   const [errors, setErrors] = useState({});
   const [touched, setTouched] = useState({});
@@ -70,10 +71,10 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
   const isVehicleValid = !validateField('vehicleModel', formData.vehicleModel);
   const isMessageValid = !validateField('message', formData.message);
   const areRequiredFieldsValid = isFullNameValid && isPhoneValid && isServiceValid && isVehicleValid && isMessageValid;
-  const isFormReady = areRequiredFieldsValid && termsAccepted === true;
+  const isFormReady = areRequiredFieldsValid && ageConfirmed === true && termsAccepted === true;
 
   const validateAll = () => {
-    const result = validateContactEnquiry({ ...formData, termsAccepted }, t);
+    const result = validateContactEnquiry({ ...formData, ageConfirmed, termsAccepted }, t);
     setErrors(result.errors);
     return result.isValid;
   };
@@ -94,6 +95,18 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
         [name]: errorMsg
       }));
     }
+  };
+
+  const handleAgeChange = (e) => {
+    const checked = e.target.checked;
+    setCancelledNotice(false);
+    setFormSubmitError(false);
+    setAgeConfirmed(checked);
+    setTouched((prev) => ({ ...prev, ageConfirmed: true }));
+    setErrors((prev) => ({
+      ...prev,
+      ageConfirmed: validateField('ageConfirmed', checked)
+    }));
   };
 
   const handleTermsChange = (e) => {
@@ -136,10 +149,11 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
       fullName: true,
       phone: true,
       serviceType: true,
+      ageConfirmed: true,
       termsAccepted: true
     });
 
-    if (!validateAll() || !termsAccepted) {
+    if (!validateAll() || !ageConfirmed || !termsAccepted) {
       setFormSubmitError(true);
       return;
     }
@@ -166,7 +180,7 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
   };
 
   const handleConfirmHandoff = (e) => {
-    const validation = validateContactEnquiry({ ...formData, termsAccepted }, t);
+    const validation = validateContactEnquiry({ ...formData, ageConfirmed, termsAccepted }, t);
     if (!validation.isValid || isSubmitting || isConfirming || confirmLockRef.current) {
       if (e) e.preventDefault();
       if (!validation.isValid) {
@@ -460,6 +474,47 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
                     onChange={handleChange}
                     className="form-textarea"
                   ></textarea>
+                </div>
+
+                {/* Mandatory Age Policy & Confirmation Checkbox */}
+                <div
+                  className={`form-group terms-consent-group ${
+                    (touched.ageConfirmed && !ageConfirmed) || errors.ageConfirmed ? 'terms-consent-error' : ''
+                  } ${ageConfirmed ? 'terms-consent-accepted' : ''}`}
+                >
+                  <p className="field-hint-text" style={{ marginBottom: '0.55rem' }}>
+                    Enquiries should be submitted by individuals aged 18 or older. If you are under 18, please ask your parent or legal guardian to submit the enquiry using their own contact information.
+                  </p>
+                  <div className="terms-checkbox-row">
+                    <input
+                      id="age-confirm-checkbox"
+                      type="checkbox"
+                      name="ageConfirmed"
+                      checked={ageConfirmed}
+                      onChange={handleAgeChange}
+                      className="terms-checkbox-input"
+                      aria-required="true"
+                      aria-invalid={!ageConfirmed && (touched.ageConfirmed || !!errors.ageConfirmed) ? 'true' : 'false'}
+                      aria-describedby={areRequiredFieldsValid && !ageConfirmed ? 'age-helper-msg' : undefined}
+                    />
+                    <label htmlFor="age-confirm-checkbox" className="terms-checkbox-text">
+                      I confirm that I am 18 years or older. If I am under 18, my parent or legal guardian will submit this enquiry.
+                    </label>
+                  </div>
+
+                  {areRequiredFieldsValid && !ageConfirmed && (
+                    <p id="age-helper-msg" className="terms-helper-msg" role="status">
+                      <AlertCircle size={14} className="flex-shrink-0" />
+                      <span>Please confirm the age requirement before continuing.</span>
+                    </p>
+                  )}
+
+                  {!areRequiredFieldsValid && errors.ageConfirmed && (
+                    <span className="field-error-msg" role="alert">
+                      <AlertCircle size={13} />
+                      <span>{errors.ageConfirmed}</span>
+                    </span>
+                  )}
                 </div>
 
                 {/* Mandatory Terms & Conditions and Privacy Policy Checkbox */}

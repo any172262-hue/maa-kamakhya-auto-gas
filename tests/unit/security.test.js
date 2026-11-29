@@ -75,9 +75,52 @@ export async function runSecurityUnitTests() {
     'Rejects oversized vehicleModel (>80 chars)'
   );
   assert(
+    validateContactField('ageConfirmed', false) === 'Please confirm the age requirement before continuing.' &&
+      validateContactField('ageConfirmed', 'true') === 'Please confirm the age requirement before continuing.' &&
+      validateContactField('ageConfirmed', true) === '',
+    'Strictly enforces boolean true for ageConfirmed with natural age requirement message'
+  );
+  assert(
     validateContactField('termsAccepted', false) !== '' &&
       validateContactField('termsAccepted', 'true') !== '',
     'Strictly enforces boolean true for termsAccepted'
+  );
+
+  const missingAgeEnquiry = validateContactEnquiry({
+    fullName: 'Ramesh Kalita',
+    phone: '9864012345',
+    serviceType: ALLOWED_CONTACT_SERVICES[0],
+    ageConfirmed: false,
+    termsAccepted: true
+  });
+  assert(
+    missingAgeEnquiry.isValid === false &&
+      missingAgeEnquiry.errors.ageConfirmed === 'Please confirm the age requirement before continuing.',
+    'Rejects enquiry when age confirmation checkbox is unchecked'
+  );
+
+  const missingTermsEnquiry = validateContactEnquiry({
+    fullName: 'Ramesh Kalita',
+    phone: '9864012345',
+    serviceType: ALLOWED_CONTACT_SERVICES[0],
+    ageConfirmed: true,
+    termsAccepted: false
+  });
+  assert(
+    missingTermsEnquiry.isValid === false && Boolean(missingTermsEnquiry.errors.termsAccepted),
+    'Rejects enquiry when Terms checkbox is unchecked even if age is confirmed'
+  );
+
+  const invalidMobileBothChecked = validateContactEnquiry({
+    fullName: 'Ramesh Kalita',
+    phone: '5551234567',
+    serviceType: ALLOWED_CONTACT_SERVICES[0],
+    ageConfirmed: true,
+    termsAccepted: true
+  });
+  assert(
+    invalidMobileBothChecked.isValid === false && Boolean(invalidMobileBothChecked.errors.phone),
+    'Rejects invalid mobile number even when both checkboxes are accepted'
   );
 
   const malformedEnquiry = validateContactEnquiry(null);
@@ -89,13 +132,19 @@ export async function runSecurityUnitTests() {
     serviceType: ALLOWED_CONTACT_SERVICES[0],
     vehicleModel: 'Maruti Swift',
     message: 'Need CNG fitting info',
+    ageConfirmed: true,
     termsAccepted: true
   });
-  assert(validEnquiry.isValid === true, 'Accepts valid complete contact enquiry');
+  assert(validEnquiry.isValid === true, 'Accepts valid complete contact enquiry when age and terms are confirmed');
   assert(
     !validEnquiry.sanitizedData.fullName.includes('\u0000') &&
       validEnquiry.sanitizedData.fullName === 'Ramesh  Kalita',
     'Strips ASCII null/control bytes from sanitized name'
+  );
+  assert(
+    !Object.prototype.hasOwnProperty.call(validEnquiry.sanitizedData, 'ageConfirmed') &&
+      !Object.prototype.hasOwnProperty.call(validEnquiry.sanitizedData, 'dateOfBirth'),
+    'Does not pass unnecessary age or DOB metadata into WhatsApp sanitized payload'
   );
 
   // Review schema gatekeeper
@@ -145,6 +194,18 @@ export async function runSecurityUnitTests() {
     contactSrc.includes('confirmLockRef.current') && contactSrc.includes('!validation.isValid'),
     'Contact handoff enforces re-validation and double-confirmation lock'
   );
+  assert(
+    contactSrc.includes('id="age-confirm-checkbox"') &&
+      contactSrc.includes('id="terms-checkbox"') &&
+      contactSrc.indexOf('id="age-confirm-checkbox"') < contactSrc.indexOf('id="terms-checkbox"') &&
+      contactSrc.includes('useState(false)') &&
+      !contactSrc.includes('type="date"'),
+    'Contact form includes default-unchecked 18+ checkbox above Terms without requesting date of birth'
+  );
+  const privacySrc = fs.readFileSync(path.join(rootDir, 'src/pages/PrivacyPolicy.jsx'), 'utf8');
+  const termsSrc = fs.readFileSync(path.join(rootDir, 'src/pages/TermsConditions.jsx'), 'utf8');
+  assert(privacySrc.includes("Children's Privacy") || privacySrc.includes('Children&apos;s Privacy'), 'Privacy Policy contains Age and Childrens Privacy section');
+  assert(termsSrc.includes('Age Requirements'), 'Terms & Conditions contains Age Requirements section');
   const confirmModalSrc = fs.readFileSync(path.join(rootDir, 'src/components/ConfirmationModal.jsx'), 'utf8');
   assert(
     confirmModalSrc.includes('HoldToCancelButton') && confirmModalSrc.includes('onConfirm'),

@@ -145,6 +145,13 @@ export function validateContactField(name, value, translator) {
       return '';
     }
 
+    case 'ageConfirmed': {
+      if (value !== true) {
+        return 'Please confirm the age requirement before continuing.';
+      }
+      return '';
+    }
+
     case 'termsAccepted': {
       if (value !== true) {
         return 'Please accept the Terms & Conditions and Privacy Policy to continue.';
@@ -171,7 +178,7 @@ export function validateContactEnquiry(payload = {}, translator) {
   }
 
   const errors = {};
-  const fields = ['fullName', 'phone', 'serviceType', 'vehicleModel', 'message', 'termsAccepted'];
+  const fields = ['fullName', 'phone', 'serviceType', 'vehicleModel', 'message', 'ageConfirmed', 'termsAccepted'];
 
   for (const field of fields) {
     const err = validateContactField(field, payload[field], translator);

@@ -115,6 +115,16 @@ export default function TermsConditions({ onBackToHome }) {
           </p>
         </section>
 
+        <section className="legal-section">
+          <h2>8. Age Requirements</h2>
+          <p>
+            Visitors of all ages may browse this website. Enquiries involving personal information should be submitted by individuals aged 18 or older. Individuals under 18 should ask a parent or legal guardian to submit enquiries on their behalf.
+          </p>
+          <p>
+            The age confirmation checkbox on the enquiry form is a self-declaration reminder and does not collect dates of birth, identity documents, or perform legal age verification.
+          </p>
+        </section>
+
         <section className="legal-section legal-review-notice">
           <p>
             <strong>Note for Business Owner Confirmation:</strong> These Terms &amp; Conditions are an initial draft prepared for the website. Formal warranty terms and legal review remain flagged for final confirmation by the owner of Maa Kamakhya Auto Gas.
