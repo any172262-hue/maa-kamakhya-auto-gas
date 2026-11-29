@@ -23,6 +23,7 @@ export const as = {
   },
   nav: {
     home: "গৃহপৃষ্ঠা",
+    about: "আমাৰ বিষয়ে",
     benefits: "সুবিধাসমূহ",
     services: "সেৱাসমূহ",
     calculator: "সঞ্চয় গণক",

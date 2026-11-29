@@ -23,6 +23,7 @@ export const hi = {
   },
   nav: {
     home: "होम",
+    about: "परिचय",
     benefits: "फायदे",
     services: "सेवाएं",
     calculator: "बचत कैलकुलेटर",

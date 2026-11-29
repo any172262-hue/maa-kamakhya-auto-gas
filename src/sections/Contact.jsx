@@ -234,7 +234,7 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
             <div className="contact-info-panel">
               <div className="contact-item-group">
                 <div className="contact-icon-bubble">
-                  <Phone size={22} className="text-yellow" />
+                  <Phone size={22} aria-hidden="true" />
                 </div>
                 <div>
                   <div className="contact-label-small">{t('common.callWorkshop', {}, 'Call Us')}</div>
@@ -247,7 +247,7 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
 
               <div className="contact-item-group">
                 <div className="contact-icon-bubble">
-                  <MessageCircle size={22} className="text-yellow" />
+                  <MessageCircle size={22} aria-hidden="true" />
                 </div>
                 <div>
                   <div className="contact-label-small">{t('common.whatsappChat', {}, 'WhatsApp')}</div>
@@ -266,7 +266,7 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
               {siteConfig.email && (
                 <div className="contact-item-group">
                   <div className="contact-icon-bubble">
-                    <Mail size={22} className="text-yellow" />
+                    <Mail size={22} aria-hidden="true" />
                   </div>
                   <div>
                     <div className="contact-label-small">Email enquiries</div>
@@ -280,7 +280,7 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
 
               <div className="contact-item-group">
                 <div className="contact-icon-bubble">
-                  <MapPin size={22} className="text-yellow" />
+                  <MapPin size={22} aria-hidden="true" />
                 </div>
                 <div>
                   <div className="contact-label-small">{t('location.workshopAddress', {}, 'Workshop location')}</div>
@@ -412,7 +412,7 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
                       aria-invalid={errors.serviceType ? 'true' : 'false'}
                       aria-describedby={errors.serviceType ? 'serviceType-error' : undefined}
                     >
-                      <option value="">{t('contact.selectService', {}, "Select the service you're interested in")}</option>
+                      <option value="">{t('contact.selectService', {}, 'Select a service')}</option>
                       {servicesData.map((svc) => (
                         <option key={svc.id} value={svc.title}>
                           {svc.title}

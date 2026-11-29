@@ -21,7 +21,7 @@ Because this project is hosted as a GitHub Pages project-site under the path `/m
 ## 2. Step-by-Step Property Creation
 
 1. Open [Google Search Console](https://search.google.com/search-console).
-2. Sign in with the official business Google account (`axomoneofficial@gmail.com` or authorized administrator).
+2. Sign in with the authorized business Google account.
 3. In the property selector dropdown in the top left, click **Add Property**.
 4. Select the **URL Prefix** option (right-hand box).
 5. Enter the exact canonical production URL:

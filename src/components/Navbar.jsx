@@ -17,12 +17,16 @@ import LanguageSwitcher from './LanguageSwitcher';
 import Button from './Button';
 import Logo from './Logo';
 
-export default function Navbar({ onNavigateLegal, onOpenSearch }) {
+export default function Navbar({ currentPage = 'home', onNavigateLegal, onOpenSearch }) {
   const { t } = useLanguage();
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const mobileDrawerRef = useRef(null);
+  const baseUrl = import.meta.env.BASE_URL || '/';
+  const cleanBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
+  const isHomePage = !currentPage || currentPage === 'home';
+  const isAboutActive = currentPage === 'about';
 
   // Helper to get translated nav title
   const getNavLinkName = (link, isShort = false) => {
@@ -170,20 +174,31 @@ export default function Navbar({ onNavigateLegal, onOpenSearch }) {
     closeMobileMenu();
     if (onNavigateLegal) onNavigateLegal('home');
     const targetId = href.replace('#', '');
-    const targetElement = document.getElementById(targetId);
-    if (targetElement) {
-      const headerOffset = 78;
-      const elementPosition = targetElement.getBoundingClientRect().top;
-      const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
+    const scrollToTarget = () => {
+      const targetElement = document.getElementById(targetId);
+      if (targetElement) {
+        const headerOffset = 78;
+        const elementPosition = targetElement.getBoundingClientRect().top;
+        const offsetPosition = elementPosition + window.pageYOffset - headerOffset;
 
-      window.scrollTo({
-        top: offsetPosition,
-        behavior: 'smooth'
-      });
-      setActiveSection(targetId);
+        window.scrollTo({
+          top: offsetPosition,
+          behavior: 'smooth'
+        });
+        setActiveSection(targetId);
+      }
+    };
+    if (document.getElementById(targetId)) {
+      scrollToTarget();
     } else {
-      window.location.hash = href;
+      setTimeout(scrollToTarget, 100);
     }
+  };
+
+  const handleAboutClick = (e) => {
+    e.preventDefault();
+    closeMobileMenu();
+    if (onNavigateLegal) onNavigateLegal('about');
   };
 
   return (
@@ -191,7 +206,7 @@ export default function Navbar({ onNavigateLegal, onOpenSearch }) {
       <div className="container navbar-container">
         {/* Brand Logo & Authoritative Typography */}
         <a 
-          href="#hero" 
+          href={`${cleanBase}#hero`} 
           className="navbar-brand" 
           aria-label={t('common.brandName', {}, 'Maa Kamakhya Auto Gas Home')}
           onClick={(e) => handleNavClick(e, '#hero')}
@@ -213,16 +228,49 @@ export default function Navbar({ onNavigateLegal, onOpenSearch }) {
         {/* Desktop Navigation Links */}
         <nav className="nav-desktop-links" aria-label="Main Navigation">
           <ul className="nav-menu-list">
-            {navLinks.map((link) => {
+            {navLinks.slice(0, -1).map((link) => {
               const linkSectionId = link.href.replace('#', '');
-              const isActive = activeSection === linkSectionId;
+              const isActive = isHomePage && activeSection === linkSectionId;
               const linkDisplay = getNavLinkName(link, true);
 
               return (
                 <li key={link.name} className="nav-item">
                   <a
-                    href={link.href}
+                    href={`${cleanBase}${link.href}`}
                     className={`nav-link ${isActive ? 'active' : ''}`}
+                    aria-current={isActive ? 'location' : undefined}
+                    onClick={(e) => handleNavClick(e, link.href)}
+                  >
+                    <span>{linkDisplay}</span>
+                    {isActive && <span className="nav-link-indicator" />}
+                  </a>
+                </li>
+              );
+            })}
+            <li className="nav-item">
+              <a
+                href={`${cleanBase}about/`}
+                className={`nav-link ${isAboutActive ? 'active' : ''}`}
+                aria-current={isAboutActive ? 'page' : undefined}
+                onClick={handleAboutClick}
+              >
+                <span>{t('nav.about', {}, 'About')}</span>
+                {isAboutActive && <span className="nav-link-indicator" />}
+              </a>
+            </li>
+            {navLinks.slice(-1).map((link) => {
+              const linkSectionId = link.href.replace('#', '');
+              const isActive =
+                (isHomePage && activeSection === linkSectionId) ||
+                currentPage === 'contact';
+              const linkDisplay = getNavLinkName(link, true);
+
+              return (
+                <li key={link.name} className="nav-item">
+                  <a
+                    href={`${cleanBase}${link.href}`}
+                    className={`nav-link ${isActive ? 'active' : ''}`}
+                    aria-current={currentPage === 'contact' ? 'page' : isActive ? 'location' : undefined}
                     onClick={(e) => handleNavClick(e, link.href)}
                   >
                     <span>{linkDisplay}</span>
@@ -330,15 +378,15 @@ export default function Navbar({ onNavigateLegal, onOpenSearch }) {
 
             {/* App Nav Tiles with Chevron */}
             <div className="mobile-nav-tiles">
-              {navLinks.map((link, idx) => {
+              {navLinks.slice(0, -1).map((link, idx) => {
                 const linkSectionId = link.href.replace('#', '');
-                const isActive = activeSection === linkSectionId;
+                const isActive = isHomePage && activeSection === linkSectionId;
                 const linkDisplay = getNavLinkName(link, false);
 
                 return (
                   <a
                     key={link.name}
-                    href={link.href}
+                    href={`${cleanBase}${link.href}`}
                     className={`mobile-nav-tile ${isActive ? 'active' : ''}`}
                     onClick={(e) => handleNavClick(e, link.href)}
                     style={{ animationDelay: `${(idx + 1) * 0.04}s` }}
@@ -346,6 +394,42 @@ export default function Navbar({ onNavigateLegal, onOpenSearch }) {
                     <div className="tile-label-wrap">
                       <span className="tile-name">{linkDisplay}</span>
                       {link.name === 'Services' && <span className="tile-badge-count">{t('services.filterAll', {}, 'All Services')}</span>}
+                    </div>
+                    <ChevronRight size={16} className="tile-arrow" />
+                  </a>
+                );
+              })}
+
+              <a
+                href={`${cleanBase}about/`}
+                className={`mobile-nav-tile ${isAboutActive ? 'active' : ''}`}
+                aria-current={isAboutActive ? 'page' : undefined}
+                onClick={handleAboutClick}
+                style={{ animationDelay: `${navLinks.length * 0.04}s` }}
+              >
+                <div className="tile-label-wrap">
+                  <span className="tile-name">{t('nav.about', {}, 'About')}</span>
+                </div>
+                <ChevronRight size={16} className="tile-arrow" />
+              </a>
+
+              {navLinks.slice(-1).map((link) => {
+                const linkSectionId = link.href.replace('#', '');
+                const isActive =
+                  (isHomePage && activeSection === linkSectionId) ||
+                  currentPage === 'contact';
+                const linkDisplay = getNavLinkName(link, false);
+
+                return (
+                  <a
+                    key={link.name}
+                    href={`${cleanBase}${link.href}`}
+                    className={`mobile-nav-tile ${isActive ? 'active' : ''}`}
+                    onClick={(e) => handleNavClick(e, link.href)}
+                    style={{ animationDelay: `${(navLinks.length + 1) * 0.04}s` }}
+                  >
+                    <div className="tile-label-wrap">
+                      <span className="tile-name">{linkDisplay}</span>
                     </div>
                     <ChevronRight size={16} className="tile-arrow" />
                   </a>

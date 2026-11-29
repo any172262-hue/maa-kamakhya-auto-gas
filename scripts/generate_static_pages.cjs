@@ -138,7 +138,7 @@ const servicePages = [
       },
       {
         question: 'What documents are required for cylinder refilling compliance?',
-        answer: 'Vehicles require an endorsed Registration Certificate (RC) showing CNG/LPG fuel endorsement and a valid PESO hydro-testing compliance plate.'
+        answer: 'Vehicles require an endorsed Registration Certificate (RC) showing CNG/LPG fuel endorsement and a valid cylinder hydro-testing compliance plate.'
       }
     ],
     internalLinks: [

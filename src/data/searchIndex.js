@@ -81,7 +81,7 @@ export const searchableItems = [
     category: 'Contact & Directions',
     description: `${siteConfig.address}. Open ${siteConfig.hours}. Call ${siteConfig.phoneFormatted}.`,
     href: '#location',
-    keywords: 'location address directions map garchuk boragaon nh 37 nezon steel kumar resorts phone call whatsapp timing hours guwahati'
+    keywords: 'location address directions map garchuk boragaon nh 37 phone call whatsapp timing hours guwahati'
   }
 ];
 

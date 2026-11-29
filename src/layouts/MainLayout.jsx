@@ -6,13 +6,13 @@ import BackToTop from '../components/BackToTop';
 import SearchModal from '../components/SearchModal';
 import MobileBottomNav from '../components/MobileBottomNav';
 
-export default function MainLayout({ children, onNavigateLegal }) {
+export default function MainLayout({ children, currentPage = 'home', onNavigateLegal }) {
   const [isSearchOpen, setIsSearchOpen] = useState(false);
 
   return (
     <div className="site-wrapper">
       <ScrollProgress />
-      <Navbar onNavigateLegal={onNavigateLegal} onOpenSearch={() => setIsSearchOpen(true)} />
+      <Navbar currentPage={currentPage} onNavigateLegal={onNavigateLegal} onOpenSearch={() => setIsSearchOpen(true)} />
       <main id="main-content">
         {children}
       </main>

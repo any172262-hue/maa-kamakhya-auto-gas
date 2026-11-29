@@ -17,7 +17,13 @@ export default function App() {
     const handleLocationChange = () => {
       const pathname = window.location.pathname.toLowerCase().trim();
       const hash = window.location.hash.toLowerCase().trim();
-      const full = pathname + hash;
+      const hasExplicitHashRoute =
+        hash.startsWith('#/') ||
+        hash === '#privacy-policy' ||
+        hash === '#terms-conditions' ||
+        hash === '#about' ||
+        hash === '#contact-page';
+      const full = hasExplicitHashRoute ? hash : pathname + hash;
 
       // 1. Dedicated Service Pages
       if (full.includes('cng-services')) {
@@ -92,7 +98,7 @@ export default function App() {
   return (
     <ErrorBoundary>
       <LanguageProvider>
-        <MainLayout onNavigateLegal={navigateTo}>
+        <MainLayout currentPage={currentPage} onNavigateLegal={navigateTo}>
           <Suspense fallback={<div className="legal-loading-spinner" style={{ minHeight: '60vh' }} />}>
             {currentPage === 'privacy' && <PrivacyPolicy onBackToHome={() => navigateTo('home')} />}
             {currentPage === 'terms' && <TermsConditions onBackToHome={() => navigateTo('home')} />}

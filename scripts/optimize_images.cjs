@@ -20,8 +20,9 @@ async function optimizeImages() {
   // Copy to logo.webp as well
   fs.copyFileSync(logoWebp, path.join(imagesDir, 'logo.webp'));
 
-  // 2. Check cng-installation.webp (841KB)
-  const cngInput = path.join(imagesDir, 'cng-installation.jpg');
+  // 2. Check raw source cng-installation.jpg stored outside public/images
+  const rawImagesDir = path.join(__dirname, 'raw-assets');
+  const cngInput = path.join(rawImagesDir, 'cng-installation.jpg');
   const cngWebp = path.join(imagesDir, 'cng-installation.webp');
   
   const optimizedCng = path.join(imagesDir, 'cng-installation-optimized.webp');

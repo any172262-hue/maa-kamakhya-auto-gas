@@ -22,18 +22,18 @@ Actual observed Vite 6.4.6 build output (`dist/assets/`):
 | Asset / Chunk | Raw Size | Gzip Size | Purpose |
 | :--- | :--- | :--- | :--- |
 | `dist/index.html` | `8.39 kB` | `2.03 kB` | Entry HTML shell with preloaded hero logo & meta tags |
-| `dist/assets/index-*.css` | `113.46 kB` | `19.37 kB` | Combined application & responsive stylesheet |
+| `dist/assets/index-*.css` | `113.49 kB` | `19.38 kB` | Combined application & responsive stylesheet |
 | `dist/assets/vendor-react-*.js` | `134.66 kB` | `43.22 kB` | React 18.3.1 & ReactDOM runtime chunk |
 | `dist/assets/vendor-icons-*.js` | `22.10 kB` | `8.48 kB` | Tree-shaken `lucide-react` icon chunk |
-| `dist/assets/index-*.js` | `239.30 kB` | `62.60 kB` | Core homepage sections, state, localization, calculator & validation |
+| `dist/assets/index-*.js` | `241.31 kB` | `63.05 kB` | Core homepage sections, state, localization, calculator & validation |
 | `dist/assets/ServiceDetailPage-*.js` | `97.24 kB` | `22.49 kB` | Lazy-loaded chunk for the 6 service detail pages |
-| `dist/assets/PrivacyPolicy-*.js` | `7.87 kB` | `2.73 kB` | Lazy-loaded Privacy Policy chunk |
+| `dist/assets/PrivacyPolicy-*.js` | `7.87 kB` | `2.74 kB` | Lazy-loaded Privacy Policy chunk |
 | `dist/assets/AboutPage-*.js` | `7.19 kB` | `2.16 kB` | Lazy-loaded About Us chunk |
 | `dist/assets/TermsConditions-*.js` | `5.95 kB` | `2.23 kB` | Lazy-loaded Terms & Conditions chunk |
 | `dist/assets/ContactPage-*.js` | `2.15 kB` | `0.92 kB` | Lazy-loaded Contact page chunk |
 
 ### Total Initial Homepage Transfer (Compressed)
-- **Initial HTML + CSS + Core JS + React + Icons Gzip Total:** ~`135.70 kB` (`2.03 + 19.37 + 43.22 + 8.48 + 62.60 kB`).
+- **Initial HTML + CSS + Core JS + React + Icons Gzip Total:** ~`136.16 kB` (`2.03 + 19.38 + 43.22 + 8.48 + 63.05 kB`).
 - **Sourcemaps Disabled:** `build.sourcemap: false` keeps debug maps out of production downloads.
 
 ---

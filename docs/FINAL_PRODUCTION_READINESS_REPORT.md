@@ -15,7 +15,7 @@ This report consolidates the November 29, 2026 full-project audit, codebase clea
 ### Major Improvements Verified on Disk
 - **Clean Static Architecture:** Zero backend servers, zero databases, zero file upload surfaces, zero exposed credentials, zero sourcemaps in `dist/`, and **0 vulnerabilities** from `npm audit`.
 - **Review System Hardened (`SEC-F08` Closed):** Removed the unauthenticated `Ctrl+Shift+M` shortcut and client moderation console from `CustomerReviews.jsx`; disabled moderation helpers cleanly (`isAuthRequired: true`); directed public reviews to Google Maps with explicit browser-local storage & 18+ disclosures.
-- **Multilingual Parity & Honest Claims (`en`, `hi`, `as`):** Reached 100% key parity across **318 translation keys** per dictionary (`0` em dashes), localized Age Policy (`18+` or parent/guardian submission notice), Terms & Conditions prompts, `ConfirmationModal`, WhatsApp handoff status notices, and removed unsupported `PESO`, `EMI`, `"free"`, and fabricated savings figures across `hi.js`, `as.js`, and `servicePagesData.js`.
+- **Multilingual Parity & Honest Claims (`en`, `hi`, `as`):** Reached 100% key parity across **322 translation keys** per dictionary (`0` em dashes), localized Age Policy (`18+` or parent/guardian submission notice), Terms & Conditions prompts, `ConfirmationModal`, WhatsApp handoff status notices, `"Other Service"` review input, and removed unsupported `PESO`, `EMI`, `"free"`, and fabricated savings figures across `hi.js`, `as.js`, and `servicePagesData.js`, plus removed stale/contradictory docs & unused `public/images/` files (`~1.40 MB`).
 - **Accessibility (WCAG 2.2 AA Focus & Layout):** Implemented reusable `useFocusTrap.js` (`Tab`/`Shift+Tab` trapping, `Escape` closing, trigger focus restoration) across Review Modal, Search Modal, Enquiry Confirmation Modal, and Mobile Drawer; fixed skipped heading hierarchy (`<h1>: 1`, `<h2>: 15`, `<h3>: 33`, `<h4>: 0`); fixed Hero card stacking and Mobile Navbar text fit at `320px` and `375px`; verified `0` horizontal overflow across `320px`, `360px`, `375px`, `390px`, `768px`, `1024px`, and `1440px`.
 - **SEO & Pre-rendered Pages:** Clean `dist/` build with pre-rendered `<h1>`, canonical tags, and JSON-LD across all 11 routes plus `404.html` referencing external `public/spa-redirect.js`; updated `public/sitemap.xml` `<lastmod>` to `2026-11-29`.
 
@@ -36,10 +36,11 @@ This report consolidates the November 29, 2026 full-project audit, codebase clea
 
 ## 3. Automated Test & Build Gates
 
-*(All checks run against synchronized build workspace `maa-kamakhya-auto-gas-main` — exact latest run results verified prior to completion):*
-- **Security Audit:** `npm audit` -> `0 vulnerabilities`.
-- **Test Suite:** `npm test` (`node test-suite.js`) -> **158 / 158 checks passed**, plus modular unit/integration/E2E/security suites (`tests/unit/security.test.js`, `language.test.js` `318/318` keys, `reviews.test.js`, `whatsapp.test.js`, `calculator.test.js`, `formatCurrency.test.js`, `siteConfig.test.js`, `navigation.test.js`, `userFlow.test.js`).
-- **Production Build:** `npm run build` (`vite build && node scripts/generate_static_pages.cjs`) -> builds cleanly in Vite 6.4.6 generating all chunked assets and 11 pre-rendered static HTML entrypoints + `404.html`.
+*(All checks run cleanly against synchronized build workspace `maa-kamakhya-auto-gas-main`)*:
+- **Clean Install & Security Audit:** `npm ci` (`72` packages added, `73` audited) and `npm audit` -> **0 vulnerabilities**.
+- **Test Suite:** `npm test` (`node test-suite.js`) -> **158 / 158 checks passed**, plus modular unit/integration/E2E/security suites (`tests/unit/security.test.js`, `language.test.js` `322/322` keys, `reviews.test.js` including custom service & brief review tests, `whatsapp.test.js`, `calculator.test.js`, `formatCurrency.test.js`, `siteConfig.test.js`, `navigation.test.js`, `userFlow.test.js`).
+- **Production Build:** `npm run build` (`vite build && node scripts/generate_static_pages.cjs`) -> builds cleanly in Vite 6.4.6 (`3.99s`), generating chunked assets and 11 pre-rendered static HTML entrypoints + `404.html`.
+- **Release Package:** Clean verified project ZIP packaged in artifacts directory (`maa-kamakhya-auto-gas-production-ready.zip`, excluding `.git/` and `node_modules/`).
 
 ---
 

@@ -4,7 +4,7 @@
 - **Legal Entity:** Maa Kamakhya Auto Gas
 - **Official Domain:** Automotive CNG Retrofitment, Hydrostatic Testing & Engine Diagnostics
 - **Target Geography:** Guwahati, Kamrup, and Northeast India
-- **Core Technology:** React 18, Vite 5, JavaScript (ES2022), Modern CSS3, Lucide React
+- **Core Technology:** React 18, Vite 6, JavaScript (ES2022), Modern CSS3, Lucide React
 - **Brand Palette:** Yellow + Navy Blue Automotive Theme (`#07152C`, `#0B2142`, `#1677FF`, `#55A4FF`, `#FFD52A`, `#F7F9FF`)
 
 ---
@@ -13,16 +13,13 @@
 All agents, subagents, and human contributors working within this workspace MUST strictly adhere to the following non-negotiable rules:
 
 1. **Brand Exclusivity:** The official name is **Maa Kamakhya Auto Gas**. NEVER use or reintroduce any legacy, deprecated, or obsolete business names.
-2. **Statutory Truthfulness:** Never fabricate, modify, or falsify legal business credentials:
+2. **Statutory Truthfulness:** Never fabricate, modify, or falsify business credentials. Use only verified values in `src/data/siteConfig.js`:
    - **Legal Name:** `Maa Kamakhya Auto Gas`
-   - **Year of Establishment:** `2022`
-   - **No. of Employees:** `Less than 10`
-   - **Annual Turnover:** `51 Lakh – 1 Crore`
-   - **GSTIN:** `18**********1ZS` (Registered in Assam, Code 18)
-   - **Payment Modes:** `EMI Financing, Visa / Master Card / Rupay, UPI, Net Banking, Cash`
-   - **Physical Address:** `Shop No. 7, Opposite Nezon Steel, Near Kumar Resorts, NH 37, Pachim Boragaon, Garchuk, Guwahati - 781035, Assam`
-   - **Voice Hotline:** `6913910337` (`+91 69139 10337`)
-   - **WhatsApp Business:** `69139 10337` (`+91 69139 10337`)
+   - **Public Address:** `NH 37, Pachim Boragaon, Garchuk, Guwahati - 781035, Assam, India`
+   - **Filling Station Fuel:** `CNG only`
+   - **Operating Hours:** `Not provided` (do not invent hours)
+   - **Business Email:** `null` (do not invent an email)
+   - **Phone & WhatsApp:** `6913910337` (`+91 69139 10337`, pending final owner confirmation)
 3. **Yellow + Blue Aesthetic Integrity:** Preserve the premium automotive styling. Avoid generic green or mismatched palette choices.
 4. **Factual Integrity:** Do not invent fake customer testimonials, unverified mechanical claims, or false certifications. Mark any unverified or pending detail as `TBD`.
 

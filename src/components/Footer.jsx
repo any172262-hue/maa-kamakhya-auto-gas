@@ -8,15 +8,22 @@ import Logo from './Logo';
 export default function Footer({ onNavigateLegal }) {
   const { t } = useLanguage();
   const currentYear = new Date().getFullYear();
+  const baseUrl = import.meta.env.BASE_URL || '/';
+  const cleanBase = baseUrl.endsWith('/') ? baseUrl : `${baseUrl}/`;
 
   const handleLinkClick = (e, href) => {
     e.preventDefault();
     if (onNavigateLegal) onNavigateLegal('home');
-    const el = document.querySelector(href);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
+    const scrollTarget = () => {
+      const el = document.querySelector(href);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    };
+    if (document.querySelector(href)) {
+      scrollTarget();
     } else {
-      window.location.hash = href;
+      setTimeout(scrollTarget, 100);
     }
   };
 
@@ -45,7 +52,7 @@ export default function Footer({ onNavigateLegal }) {
         <div className="footer-grid">
           {/* Brand Column */}
           <div className="footer-col footer-col-brand">
-            <a href="#hero" className="footer-brand-logo" onClick={(e) => handleLinkClick(e, '#hero')}>
+            <a href={`${cleanBase}#hero`} className="footer-brand-logo" onClick={(e) => handleLinkClick(e, '#hero')}>
               <Logo height={65} className="footer-logo-img" />
             </a>
             <p className="footer-brand-desc">
@@ -60,7 +67,7 @@ export default function Footer({ onNavigateLegal }) {
               {navLinks.map((link) => (
                 <li key={link.name}>
                   <a 
-                    href={link.href} 
+                    href={`${cleanBase}${link.href}`} 
                     className="footer-nav-link"
                     onClick={(e) => handleLinkClick(e, link.href)}
                   >
@@ -70,7 +77,7 @@ export default function Footer({ onNavigateLegal }) {
               ))}
               <li>
                 <a 
-                  href="#/about" 
+                  href={`${cleanBase}about/`} 
                   className="footer-nav-link"
                   onClick={(e) => {
                     e.preventDefault();
@@ -82,7 +89,7 @@ export default function Footer({ onNavigateLegal }) {
               </li>
               <li>
                 <a 
-                  href="#/contact" 
+                  href={`${cleanBase}contact/`} 
                   className="footer-nav-link"
                   onClick={(e) => {
                     e.preventDefault();
@@ -101,7 +108,7 @@ export default function Footer({ onNavigateLegal }) {
             <ul className="footer-links-list">
               <li>
                 <a 
-                  href="#/services/cng-services" 
+                  href={`${cleanBase}services/cng-services/`} 
                   className="footer-nav-link"
                   onClick={(e) => {
                     e.preventDefault();
@@ -113,7 +120,7 @@ export default function Footer({ onNavigateLegal }) {
               </li>
               <li>
                 <a 
-                  href="#/services/lpg-services" 
+                  href={`${cleanBase}services/lpg-services/`} 
                   className="footer-nav-link"
                   onClick={(e) => {
                     e.preventDefault();
@@ -125,7 +132,7 @@ export default function Footer({ onNavigateLegal }) {
               </li>
               <li>
                 <a 
-                  href="#/services/auto-gas-filling" 
+                  href={`${cleanBase}services/auto-gas-filling/`} 
                   className="footer-nav-link"
                   onClick={(e) => {
                     e.preventDefault();
@@ -137,7 +144,7 @@ export default function Footer({ onNavigateLegal }) {
               </li>
               <li>
                 <a 
-                  href="#/services/gas-kit-installation" 
+                  href={`${cleanBase}services/gas-kit-installation/`} 
                   className="footer-nav-link"
                   onClick={(e) => {
                     e.preventDefault();
@@ -149,7 +156,7 @@ export default function Footer({ onNavigateLegal }) {
               </li>
               <li>
                 <a 
-                  href="#/services/vehicle-gas-conversion" 
+                  href={`${cleanBase}services/vehicle-gas-conversion/`} 
                   className="footer-nav-link"
                   onClick={(e) => {
                     e.preventDefault();
@@ -161,7 +168,7 @@ export default function Footer({ onNavigateLegal }) {
               </li>
               <li>
                 <a 
-                  href="#/services/gas-kit-repair-maintenance" 
+                  href={`${cleanBase}services/gas-kit-repair-maintenance/`} 
                   className="footer-nav-link"
                   onClick={(e) => {
                     e.preventDefault();
@@ -260,7 +267,7 @@ export default function Footer({ onNavigateLegal }) {
           </p>
           <div className="footer-legal-links">
             <a 
-              href="#privacy-policy" 
+              href={`${cleanBase}privacy-policy/`} 
               className="footer-legal-link"
               onClick={(e) => {
                 e.preventDefault();
@@ -272,7 +279,7 @@ export default function Footer({ onNavigateLegal }) {
             </a>
             <span className="footer-link-divider">•</span>
             <a 
-              href="#terms-conditions" 
+              href={`${cleanBase}terms-conditions/`} 
               className="footer-legal-link"
               onClick={(e) => {
                 e.preventDefault();

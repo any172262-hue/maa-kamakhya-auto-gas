@@ -101,7 +101,7 @@ Google Search Spam Policies describe the behaviors and tactics that can lead to 
   - All copy was rewritten in natural, professional, friendly, and authentic local automotive language.
   - Multilingual dictionaries in **Assamese (`as.js`)** and **Hindi (`hi.js`)** feature natural, human-quality automotive phrasing suitable for drivers in Guwahati and Assam, not literal machine translation.
 - **Code Evidence:**
-  - [src/locales/en.js](file:///C:/Users/rd364/.gemini/antigravity/scratch/maa-kamakhya-auto-gas-main/src/locales/en.js), [src/locales/hi.js](file:///C:/Users/rd364/.gemini/antigravity/scratch/maa-kamakhya-auto-gas-main/src/locales/hi.js), and [src/locales/as.js](file:///C:/Users/rd364/.gemini/antigravity/scratch/maa-kamakhya-auto-gas-main/src/locales/as.js) tested with 100% key parity (278 keys) and zero em dashes.
+  - [src/locales/en.js](file:///C:/Users/rd364/.gemini/antigravity/scratch/maa-kamakhya-auto-gas/src/locales/en.js), [src/locales/hi.js](file:///C:/Users/rd364/.gemini/antigravity/scratch/maa-kamakhya-auto-gas/src/locales/hi.js), and [src/locales/as.js](file:///C:/Users/rd364/.gemini/antigravity/scratch/maa-kamakhya-auto-gas/src/locales/as.js) tested with 100% key parity (322 keys) and zero em dashes.
 - **Status:** **PASS**
 
 ---
@@ -110,18 +110,16 @@ Google Search Spam Policies describe the behaviors and tactics that can lead to 
 *Google Policy: "Misrepresenting who you are or what your business does undermines user trust and search quality."*
 
 - **Audit Findings:**
-  - Audited all business credentials against verified state registrations:
+  - Audited all business credentials strictly against confirmed details in `src/data/siteConfig.js`:
     - **Legal Name:** Maa Kamakhya Auto Gas
-    - **Physical Address:** Shop No. 7, Opposite Nezon Steel, Near Kumar Resorts, NH 37, Pachim Boragaon, Garchuk, Guwahati - 781035, Assam
-    - **Year of Establishment:** 2022
-    - **GSTIN:** `18**********1ZS` (State Code 18: Assam)
-    - **Phone:** `+91 69139 10337`
-    - **WhatsApp:** `+91 88220 49075`
-    - **Verified Email:** `axomoneofficial@gmail.com`
-    - **Hours:** Monday to Saturday: 9:00 AM – 7:30 PM | Sunday: On Appointment
-  - No fabricated branch offices, fake certifications, fake awards, or inflated staff numbers exist.
+    - **Public Address:** NH 37, Pachim Boragaon, Garchuk, Guwahati - 781035, Assam, India
+    - **Filling Station Fuel:** CNG only
+    - **Phone & WhatsApp:** `+91 69139 10337` (flagged for final owner confirmation)
+    - **Business Email:** Not published (`null` in `siteConfig.js`)
+    - **Operating Hours:** Not published (`Not provided`; visitors advised to contact workshop)
+  - Zero fabricated GSTIN, establishment year, employee headcount, turnover, branch offices, fake certifications, or awards appear on the site.
 - **Code Evidence:**
-  - All touchpoints ([siteConfig.js](file:///C:/Users/rd364/.gemini/antigravity/scratch/maa-kamakhya-auto-gas-main/src/data/siteConfig.js), `index.html`, `generate_static_pages.cjs`, `Footer.jsx`, `Contact.jsx`) display identical, verified NAP details.
+  - All touchpoints ([siteConfig.js](file:///C:/Users/rd364/.gemini/antigravity/scratch/maa-kamakhya-auto-gas/src/data/siteConfig.js), `index.html`, `generate_static_pages.cjs`, `Footer.jsx`, `Contact.jsx`) display identical confirmed NAP details.
 - **Status:** **PASS**
 
 ---
@@ -146,9 +144,9 @@ Google Search Spam Policies describe the behaviors and tactics that can lead to 
 - **Audit Findings:**
   - The website contains zero paid outbound links, zero link exchanges, zero private blog network (PBN) connections, and zero spammy directory links.
   - All outbound links are authentic, relevant, and user-focused:
-    - Direct WhatsApp chat link (`https://wa.me/918822049075`) with `rel="noopener noreferrer"`.
+    - Direct WhatsApp chat link (`https://wa.me/916913910337`) with `rel="noopener noreferrer"`.
     - Direct Google Maps directions link with `rel="noopener noreferrer"`.
-    - Telephone (`tel:+916913910337`) and email (`mailto:axomoneofficial@gmail.com`).
+    - Telephone (`tel:+916913910337`).
   - Internal navigation links use standard semantic `<a href="...">` anchor tags with descriptive destination text.
 - **Code Evidence:**
   - Zero reciprocal link schemes in any component or static template.
