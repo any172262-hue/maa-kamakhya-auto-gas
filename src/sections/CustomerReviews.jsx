@@ -32,6 +32,7 @@ export default function CustomerReviews() {
   const [rating, setRating] = useState(5);
   const [hoverRating, setHoverRating] = useState(0);
   const [service, setService] = useState('Sequential CNG Kit Installation');
+  const [customService, setCustomService] = useState('');
   const [comment, setComment] = useState('');
   const [honeypot, setHoneypot] = useState('');
   const [formErrors, setFormErrors] = useState({});
@@ -65,6 +66,8 @@ export default function CustomerReviews() {
     setName('');
     setRating(5);
     setHoverRating(0);
+    setService('Sequential CNG Kit Installation');
+    setCustomService('');
     setComment('');
     setHoneypot('');
     setFormErrors({});
@@ -89,6 +92,16 @@ export default function CustomerReviews() {
     e.preventDefault();
     if (isSubmitting || submitLockRef.current) return;
 
+    const isCustomService = service === '__custom__';
+    const resolvedService = isCustomService ? customService.trim() : service;
+
+    if (isCustomService && !resolvedService) {
+      setFormErrors({
+        customService: t('reviews.customServiceError', {}, 'Please enter the service you received.')
+      });
+      return;
+    }
+
     submitLockRef.current = true;
     setIsSubmitting(true);
     setFormErrors({});
@@ -98,7 +111,7 @@ export default function CustomerReviews() {
         name,
         rating,
         comment,
-        service,
+        service: resolvedService,
         honeypot
       });
 
@@ -453,13 +466,49 @@ export default function CustomerReviews() {
                   <select
                     id="review-service"
                     value={service}
-                    onChange={(e) => setService(e.target.value)}
+                    onChange={(e) => {
+                      const nextValue = e.target.value;
+                      setService(nextValue);
+                      if (nextValue !== '__custom__' && formErrors.customService) {
+                        setFormErrors((prev) => ({ ...prev, customService: undefined }));
+                      }
+                    }}
                     className="form-select"
                   >
                     {servicesOptions.map((opt) => (
                       <option key={opt} value={opt}>{opt}</option>
                     ))}
+                    <option value="__custom__">
+                      {t('reviews.customServiceOption', {}, 'Other (Enter custom service)')}
+                    </option>
                   </select>
+
+                  {service === '__custom__' && (
+                    <div className="form-group" style={{ marginTop: '0.65rem', marginBottom: 0 }}>
+                      <label htmlFor="review-custom-service" className="form-label font-semibold">
+                        {t('reviews.customServiceLabel', {}, 'Specify Service Received')} <span className="text-red">*</span>
+                      </label>
+                      <input
+                        id="review-custom-service"
+                        type="text"
+                        required
+                        maxLength={80}
+                        value={customService}
+                        onChange={(e) => {
+                          setCustomService(e.target.value);
+                          if (formErrors.customService && e.target.value.trim()) {
+                            setFormErrors((prev) => ({ ...prev, customService: undefined }));
+                          }
+                        }}
+                        placeholder={t('reviews.customServicePlaceholder', {}, 'e.g. CNG Refilling, Valve Check, Tuning...')}
+                        className={`form-input ${formErrors.customService ? 'input-error' : ''}`}
+                        aria-invalid={formErrors.customService ? 'true' : 'false'}
+                      />
+                      {formErrors.customService && (
+                        <p className="form-error" role="alert">{formErrors.customService}</p>
+                      )}
+                    </div>
+                  )}
                 </div>
 
                 {/* Review Experience Text */}

@@ -9,6 +9,7 @@
 import {
   VALIDATION_LIMITS,
   ALLOWED_REVIEW_SERVICES,
+  sanitizePlainInput,
   isValidStoredReview
 } from '../utils/validation.js';
 
@@ -248,11 +249,11 @@ export function submitReview(payload) {
     };
   }
 
-  // 3. Create sanitized review record with allowlisted service category
-  const cleanService =
-    typeof service === 'string' && ALLOWED_REVIEW_SERVICES.includes(service.trim())
-      ? service.trim()
-      : 'CNG / LPG Service';
+  // 3. Create sanitized review record preserving preset or custom service category
+  const normalizedService = sanitizePlainInput(service, {
+    maxLength: VALIDATION_LIMITS.REVIEW_SERVICE_MAX
+  });
+  const cleanService = normalizedService || 'CNG / LPG Service';
 
   const newReview = {
     id: `rev_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,

@@ -3,6 +3,7 @@ import {
   calculateRatingSummary, 
   sanitizeText, 
   validateReviewInput, 
+  submitReview,
   DEFAULT_APPROVED_REVIEWS 
 } from '../../src/services/reviewService.js';
 
@@ -103,6 +104,31 @@ export function runReviewsUnitTests() {
   assert(spamSubmission.isValid === false, 'Rejects submission with filled honeypot field');
   assert(spamSubmission.isSpam === true, 'Flags filled honeypot as spam');
   console.log('  ✓ Input validation & spam honeypot trap verified');
+
+  // 7. Custom service text handling with mocked localStorage
+  const store = {};
+  const prevStorage = globalThis.localStorage;
+  globalThis.localStorage = {
+    getItem: (k) => (Object.prototype.hasOwnProperty.call(store, k) ? store[k] : null),
+    setItem: (k, v) => { store[k] = String(v); },
+    removeItem: (k) => { delete store[k]; }
+  };
+  try {
+    const customRes = submitReview({
+      name: 'Ramesh',
+      rating: 5,
+      comment: 'Oky',
+      service: 'CNG Refilling & Valve Check <b>fast</b>'
+    });
+    assert(customRes.success === true, 'Accepts custom service text on review submission');
+    assert(
+      customRes.review.service === 'CNG Refilling &amp; Valve Check fast',
+      `Sanitizes and preserves custom service text (Got: ${customRes.review.service})`
+    );
+  } finally {
+    globalThis.localStorage = prevStorage;
+  }
+  console.log('  ✓ Custom service text sanitization & persistence verified');
 }
 
 // Run if executed directly
