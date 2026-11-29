@@ -448,12 +448,17 @@
   }
 
   .navbar-brand-logo {
-    height: 34px !important;
+    height: 32px !important;
+  }
+
+  .brand-name-row {
+    gap: 3px !important;
   }
 
   .brand-name-white,
   .brand-name-gold {
-    font-size: 0.82rem !important;
+    font-size: 0.74rem !important;
+    letter-spacing: 0 !important;
   }
 
   .trust-grid {
@@ -527,12 +532,17 @@
   }
 
   .navbar-brand-logo {
-    height: 30px !important;
+    height: 28px !important;
+  }
+
+  .brand-name-row {
+    gap: 2px !important;
   }
 
   .brand-name-white,
   .brand-name-gold {
-    font-size: 0.74rem !important;
+    font-size: 0.65rem !important;
+    letter-spacing: -0.01em !important;
   }
 
   .nav-mobile-buttons {

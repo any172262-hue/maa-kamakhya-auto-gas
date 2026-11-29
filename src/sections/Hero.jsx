@@ -6,16 +6,8 @@ import Button from '../components/Button';
 import RevealAnimation from '../components/RevealAnimation';
 import Logo from '../components/Logo';
 
-export default function Hero() {
+export default function Hero({ onNavigate }) {
   const { t } = useLanguage();
-
-  const handleScrollToContact = (e) => {
-    e.preventDefault();
-    const contactSection = document.querySelector('#contact');
-    if (contactSection) {
-      contactSection.scrollIntoView({ behavior: 'smooth' });
-    }
-  };
 
   return (
     <section id="hero" className="hero-section section-dark bg-radial-glow">
@@ -98,29 +90,29 @@ export default function Hero() {
                 </div>
 
                 <div className="hero-brand-header">
-                  <h3 className="hero-brand-title">Maa Kamakhya Auto Gas</h3>
+                  <h2 className="hero-brand-title">Maa Kamakhya Auto Gas</h2>
                   <p className="hero-brand-subtitle">{t('hero.officialCenter', {}, 'Auto Gas Workshop & CNG Filling Station • Guwahati')}</p>
                 </div>
 
                 <div className="hero-brand-highlights">
                   <div className="hero-highlight-item">
                     <div>
-                      <span className="font-semibold text-white">{t('hero.addressShort', {}, 'NH 37, Pachim Boragaon')}</span>
-                      <span className="text-xs text-muted block">Garchuk, Guwahati - 781035</span>
+                      <div className="font-semibold text-white">{t('hero.addressShort', {}, 'NH 37, Pachim Boragaon')}</div>
+                      <div className="text-xs text-muted" style={{ marginTop: '2px' }}>Garchuk, Guwahati - 781035</div>
                     </div>
                   </div>
 
                   <div className="hero-highlight-item">
                     <div>
-                      <span className="font-semibold text-white">CNG & LPG Services</span>
-                      <span className="text-xs text-muted block">Kit Installation, Conversion & Maintenance</span>
+                      <div className="font-semibold text-white">CNG &amp; LPG Services</div>
+                      <div className="text-xs text-muted" style={{ marginTop: '2px' }}>Kit Installation, Conversion &amp; Maintenance</div>
                     </div>
                   </div>
 
                   <div className="hero-highlight-item">
                     <div>
-                      <span className="font-semibold text-white">{t('hero.hotline', {}, 'Phone & WhatsApp')}</span>
-                      <span className="text-xs text-muted block">+91 69139 10337</span>
+                      <div className="font-semibold text-white">{t('hero.hotline', {}, 'Phone & WhatsApp')}</div>
+                      <div className="text-xs text-muted" style={{ marginTop: '2px' }}>+91 69139 10337</div>
                     </div>
                   </div>
                 </div>

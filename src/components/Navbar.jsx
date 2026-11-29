@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   Phone, 
   MessageCircle, 
@@ -12,6 +12,7 @@ import {
 import { navLinks } from '../data/navigation';
 import { siteConfig } from '../data/siteConfig';
 import { useLanguage } from '../context/LanguageContext';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import LanguageSwitcher from './LanguageSwitcher';
 import Button from './Button';
 import Logo from './Logo';
@@ -21,6 +22,7 @@ export default function Navbar({ onNavigateLegal, onOpenSearch }) {
   const [isScrolled, setIsScrolled] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const mobileDrawerRef = useRef(null);
 
   // Helper to get translated nav title
   const getNavLinkName = (link, isShort = false) => {
@@ -158,6 +160,11 @@ export default function Navbar({ onNavigateLegal, onOpenSearch }) {
     setMobileMenuOpen(false);
   };
 
+  useFocusTrap(mobileMenuOpen, mobileDrawerRef, {
+    onClose: closeMobileMenu,
+    restoreFocus: true
+  });
+
   const handleNavClick = (e, href) => {
     e.preventDefault();
     closeMobileMenu();
@@ -285,7 +292,13 @@ export default function Navbar({ onNavigateLegal, onOpenSearch }) {
 
       {/* Mobile Drawer Menu (App Experience) */}
       {mobileMenuOpen && (
-        <div className="nav-mobile-drawer">
+        <div
+          className="nav-mobile-drawer"
+          ref={mobileDrawerRef}
+          role="dialog"
+          aria-modal="true"
+          aria-label={t('nav.openMenu', {}, 'Navigation Menu')}
+        >
           <div className="mobile-drawer-content container">
             {/* Mobile App Header Badge */}
             <div className="mobile-drawer-header-card">

@@ -1,36 +1,32 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { 
-  Star, 
-  CheckCircle2, 
-  MessageSquare, 
-  X, 
-  ExternalLink, 
-  Send, 
+import {
+  Star,
+  CheckCircle2,
+  MessageSquare,
+  X,
+  ExternalLink,
+  Send,
   AlertCircle,
   ShieldCheck,
   Clock
 } from 'lucide-react';
-import { 
-  getApprovedReviews, 
-  getPendingReviews,
-  calculateRatingSummary, 
+import {
+  getApprovedReviews,
+  calculateRatingSummary,
   submitReview,
-  approveReview,
-  rejectReview,
   DEFAULT_APPROVED_REVIEWS
 } from '../services/reviewService';
 import { siteConfig } from '../data/siteConfig';
 import { useLanguage } from '../context/LanguageContext';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import SectionHeading from '../components/SectionHeading';
 import RevealAnimation from '../components/RevealAnimation';
 
 export default function CustomerReviews() {
   const { t } = useLanguage();
   const [reviews, setReviews] = useState(DEFAULT_APPROVED_REVIEWS);
-  const [pendingReviews, setPendingReviews] = useState([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [isModerationOpen, setIsModerationOpen] = useState(false);
-  
+
   // Review form states
   const [name, setName] = useState('');
   const [rating, setRating] = useState(5);
@@ -47,33 +43,14 @@ export default function CustomerReviews() {
   const triggerRef = useRef(null);
   const submitLockRef = useRef(false);
 
-  // Load reviews on mount
+  // Load any verified reviews cleanly (never displays pending reviews as approved)
   useEffect(() => {
-    const loadedApproved = getApprovedReviews();
-    setReviews(loadedApproved);
-    const loadedPending = getPendingReviews();
-    setPendingReviews(loadedPending);
+    setReviews(getApprovedReviews());
   }, []);
 
-  // Listen for admin moderation shortcut (Ctrl + Shift + M)
+  // Lock body scroll while review modal is open
   useEffect(() => {
-    const handleKeyDown = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'm') {
-        e.preventDefault();
-        setIsModerationOpen((prev) => !prev);
-      }
-      if (e.key === 'Escape') {
-        if (isModalOpen) handleCloseModal();
-        if (isModerationOpen) setIsModerationOpen(false);
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [isModalOpen, isModerationOpen]);
-
-  // Lock body scroll when modal is open
-  useEffect(() => {
-    if (isModalOpen || isModerationOpen) {
+    if (isModalOpen) {
       document.body.style.overflow = 'hidden';
     } else {
       document.body.style.overflow = '';
@@ -81,17 +58,7 @@ export default function CustomerReviews() {
     return () => {
       document.body.style.overflow = '';
     };
-  }, [isModalOpen, isModerationOpen]);
-
-  // Calculate rating summary dynamically from actual approved reviews
-  const summary = calculateRatingSummary(reviews);
-
-  const handleOpenModal = () => {
-    setFormErrors({});
-    setSubmitSuccess(false);
-    setSubmitMessage('');
-    setIsModalOpen(true);
-  };
+  }, [isModalOpen]);
 
   const handleCloseModal = () => {
     setIsModalOpen(false);
@@ -101,9 +68,21 @@ export default function CustomerReviews() {
     setComment('');
     setHoneypot('');
     setFormErrors({});
-    if (triggerRef.current) {
-      triggerRef.current.focus();
-    }
+  };
+
+  useFocusTrap(isModalOpen, modalRef, {
+    onClose: handleCloseModal,
+    restoreFocus: true
+  });
+
+  // Calculate rating summary strictly from actual approved reviews
+  const summary = calculateRatingSummary(reviews);
+
+  const handleOpenModal = () => {
+    setFormErrors({});
+    setSubmitSuccess(false);
+    setSubmitMessage('');
+    setIsModalOpen(true);
   };
 
   const handleSubmit = (e) => {
@@ -132,25 +111,9 @@ export default function CustomerReviews() {
 
       setSubmitSuccess(true);
       setSubmitMessage(result.message);
-      setPendingReviews(getPendingReviews());
     } finally {
       submitLockRef.current = false;
       setIsSubmitting(false);
-    }
-  };
-
-  const handleApprove = (id) => {
-    const res = approveReview(id);
-    if (res.success) {
-      setReviews(res.approvedReviews);
-      setPendingReviews(getPendingReviews());
-    }
-  };
-
-  const handleReject = (id) => {
-    const res = rejectReview(id);
-    if (res.success) {
-      setPendingReviews(res.pendingReviews);
     }
   };
 
@@ -168,10 +131,11 @@ export default function CustomerReviews() {
       <div className="container">
         <RevealAnimation>
           <SectionHeading
-            tagline={t('reviews.tagline', {}, 'CUSTOMER EXPERIENCES & FEEDBACK')}
-            title={t('reviews.title', {}, 'Customer Ratings &')}
+            id="reviews-heading"
+            tagline={t('reviews.tagline', {}, 'CUSTOMER FEEDBACK')}
+            title={t('reviews.title', {}, 'Customer')}
             highlight={t('reviews.titleHighlight', {}, 'Reviews.')}
-            description={t('reviews.description', {}, 'Genuine feedback from car owners who visited our NH 37 Garchuk workshop for CNG & LPG installations, maintenance, and testing.')}
+            description={t('reviews.description', {}, 'Honest feedback from car owners who visited our NH 37 Garchuk workshop.')}
           />
         </RevealAnimation>
 
@@ -189,40 +153,43 @@ export default function CustomerReviews() {
               <h3 className="empty-title">
                 {t('reviews.emptyTitle', {}, 'Be the first to share your experience with Maa Kamakhya Auto Gas.')}
               </h3>
-              
+
               <p className="empty-desc">
-                {t('reviews.emptyDesc', {}, 'We believe in 100% genuine feedback without fabricated ratings. All submitted customer reviews are individually verified by our workshop team.')}
+                {t(
+                  'reviews.emptyDesc',
+                  {},
+                  'We do not publish fake ratings or invented reviews. Because this static site does not use a shared database, reviews entered here stay saved in your browser only; to post a public review that reaches our team, please leave one on Google Maps.'
+                )}
               </p>
 
               <div className="empty-actions">
-                <button
-                  type="button"
-                  ref={triggerRef}
-                  onClick={handleOpenModal}
-                  className="btn btn-primary btn-md review-write-btn"
-                  aria-label="Write a customer review"
-                >
-                  <MessageSquare size={17} className="mr-2" />
-                  <span>{t('reviews.writeReview', {}, 'Write a Review')}</span>
-                </button>
-
                 <a
                   href={siteConfig.mapUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="btn btn-outline btn-md review-google-btn"
+                  className="btn btn-primary btn-md review-google-btn"
                   aria-label="Review Maa Kamakhya Auto Gas on Google Maps"
                 >
                   <span>{t('reviews.googleReview', {}, 'Review on Google Maps')}</span>
                   <ExternalLink size={15} className="ml-2" />
                 </a>
+
+                <button
+                  type="button"
+                  ref={triggerRef}
+                  onClick={handleOpenModal}
+                  className="btn btn-outline btn-md review-write-btn"
+                  aria-label="Save a local review draft in this browser"
+                >
+                  <MessageSquare size={17} className="mr-2" />
+                  <span>{t('reviews.writeReview', {}, 'Write a Review')}</span>
+                </button>
               </div>
             </div>
           </RevealAnimation>
         ) : (
           /* Active Ratings Summary & Review Cards */
           <div className="reviews-content-wrapper">
-            {/* Top Aggregate Rating Banner */}
             <RevealAnimation delay={1}>
               <div className="reviews-summary-card">
                 <div className="rating-score-block">
@@ -237,23 +204,23 @@ export default function CustomerReviews() {
                     ))}
                   </div>
                   <span className="review-count-note">
-                    {t('reviews.basedOn', { count: summary.totalReviews }, `Based on ${summary.totalReviews} verified review${summary.totalReviews === 1 ? '' : 's'}`)}
+                    {t('reviews.basedOn', { count: summary.totalReviews }, `Based on ${summary.totalReviews} customer review(s)`)}
                   </span>
                 </div>
 
-                {/* Star Distribution Bars */}
                 <div className="rating-bars-block">
                   {[5, 4, 3, 2, 1].map((stars) => (
                     <div key={stars} className="rating-bar-row">
                       <span className="bar-label">{stars}★</span>
                       <div className="bar-track">
-                        <div 
-                          className="bar-fill" 
+                        <div
+                          className="bar-fill"
                           style={{ width: `${summary.starPercentages[stars]}%` }}
                           aria-valuenow={summary.starPercentages[stars]}
                           aria-valuemin="0"
                           aria-valuemax="100"
                           role="progressbar"
+                          aria-label={`${stars} star ratings: ${summary.starPercentages[stars]} percent`}
                         />
                       </div>
                       <span className="bar-count">{summary.starCounts[stars]}</span>
@@ -261,32 +228,38 @@ export default function CustomerReviews() {
                   ))}
                 </div>
 
-                {/* Actions Block */}
                 <div className="rating-actions-block">
+                  <a
+                    href={siteConfig.mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-primary btn-md w-full review-google-btn"
+                  >
+                    <span>{t('reviews.googleReview', {}, 'Review on Google Maps')}</span>
+                    <ExternalLink size={15} className="ml-2" />
+                  </a>
+
                   <button
                     type="button"
                     ref={triggerRef}
                     onClick={handleOpenModal}
-                    className="btn btn-primary btn-md w-full review-write-btn"
+                    className="btn btn-outline btn-md w-full review-write-btn"
                   >
                     <MessageSquare size={17} className="mr-2" />
                     <span>{t('reviews.writeReview', {}, 'Write a Review')}</span>
                   </button>
 
-                  <a
-                    href={siteConfig.mapUrl}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="btn btn-outline btn-md w-full review-google-btn"
-                  >
-                    <span>{t('reviews.googleReview', {}, 'Review on Google Maps')}</span>
-                    <ExternalLink size={15} className="ml-2" />
-                  </a>
+                  <p className="text-xs text-muted" style={{ marginTop: '0.5rem', lineHeight: 1.45 }}>
+                    {t(
+                      'reviews.moderationNote',
+                      {},
+                      'This static site does not transmit reviews to a server. To leave feedback directly for our team, please review us on Google Maps.'
+                    )}
+                  </p>
                 </div>
               </div>
             </RevealAnimation>
 
-            {/* Individual Reviews Grid */}
             <div className="reviews-cards-grid">
               {reviews.map((rev, idx) => (
                 <RevealAnimation key={rev.id || idx} delay={idx + 1}>
@@ -294,11 +267,11 @@ export default function CustomerReviews() {
                     <div className="review-card-header">
                       <div>
                         <div className="reviewer-name-row">
-                          <h4 className="reviewer-name">{rev.name}</h4>
+                          <h3 className="reviewer-name">{rev.name}</h3>
                           {rev.isVerified && (
-                            <span className="verified-badge" title="Verified Customer Review">
+                            <span className="verified-badge" title="Customer Review">
                               <CheckCircle2 size={13} className="text-green mr-1" />
-                              <span>{t('reviews.verifiedCustomer', {}, 'Verified Customer')}</span>
+                              <span>{t('reviews.verifiedCustomer', {}, 'Customer Review')}</span>
                             </span>
                           )}
                         </div>
@@ -334,24 +307,11 @@ export default function CustomerReviews() {
             </div>
           </div>
         )}
-
-        {/* Discreet Owner Moderation Link */}
-        <div className="reviews-admin-access">
-          <button
-            type="button"
-            onClick={() => setIsModerationOpen(true)}
-            className="admin-queue-toggle"
-            title="Moderation Console (or press Ctrl+Shift+M)"
-          >
-            <ShieldCheck size={13} className="mr-1" />
-            <span>Manage Pending Reviews ({pendingReviews.length} pending)</span>
-          </button>
-        </div>
       </div>
 
       {/* Write a Review Modal */}
       {isModalOpen && (
-        <div 
+        <div
           className="modal-backdrop review-modal-backdrop"
           role="dialog"
           aria-modal="true"
@@ -364,10 +324,10 @@ export default function CustomerReviews() {
             <div className="modal-header">
               <div className="modal-title-wrap">
                 <h3 id="write-review-title" className="modal-title">
-                  {t('reviews.modalTitle', {}, 'Share Your Review')}
+                  {t('reviews.modalTitle', {}, 'Share Your Feedback')}
                 </h3>
                 <p className="modal-subtitle">
-                  {t('reviews.modalSubtitle', {}, 'Your feedback helps other drivers in Guwahati learn about our services.')}
+                  {t('reviews.modalSubtitle', {}, 'Reviews should be submitted by individuals aged 18 or older.')}
                 </p>
               </div>
               <button
@@ -381,27 +341,42 @@ export default function CustomerReviews() {
             </div>
 
             {submitSuccess ? (
-              <div className="modal-body review-success-body">
+              <div className="modal-body review-success-body" role="status">
                 <div className="success-icon-wrap">
                   <CheckCircle2 size={48} className="text-green" />
                 </div>
                 <h4 className="success-heading">
-                  {t('reviews.successTitle', {}, 'Thank You for Your Review')}
+                  {t('reviews.successTitle', {}, 'Saved Locally in Your Browser')}
                 </h4>
                 <p className="success-message">{submitMessage}</p>
                 <div className="success-note">
                   <Clock size={14} className="mr-1 text-yellow flex-shrink-0" />
                   <span>
-                    {t('reviews.moderationNote', {}, 'All submitted reviews are checked by our team before they appear on the website.')}
+                    {t(
+                      'reviews.moderationNote',
+                      {},
+                      'This static site does not transmit reviews to a server. To leave feedback directly for our team, please review us on Google Maps.'
+                    )}
                   </span>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleCloseModal}
-                  className="btn btn-primary btn-md mt-4"
-                >
-                  {t('common.close', {}, 'Done')}
-                </button>
+                <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'center', flexWrap: 'wrap', marginTop: '1rem' }}>
+                  <a
+                    href={siteConfig.mapUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="btn btn-outline btn-md"
+                  >
+                    <span>{t('reviews.googleReview', {}, 'Review on Google Maps')}</span>
+                    <ExternalLink size={15} className="ml-2" />
+                  </a>
+                  <button
+                    type="button"
+                    onClick={handleCloseModal}
+                    className="btn btn-primary btn-md"
+                  >
+                    {t('common.close', {}, 'Close')}
+                  </button>
+                </div>
               </div>
             ) : (
               <form onSubmit={handleSubmit} className="modal-body review-form">
@@ -417,7 +392,7 @@ export default function CustomerReviews() {
                   <label id="star-rating-label" className="form-label font-semibold">
                     {t('reviews.yourRating', {}, 'Your Rating')} <span className="text-red">*</span>
                   </label>
-                  <div 
+                  <div
                     className="star-rating-picker"
                     role="radiogroup"
                     aria-labelledby="star-rating-label"
@@ -448,7 +423,7 @@ export default function CustomerReviews() {
                       {hoverRating || rating} / 5
                     </span>
                   </div>
-                  {formErrors.rating && <p className="form-error">{formErrors.rating}</p>}
+                  {formErrors.rating && <p className="form-error" role="alert">{formErrors.rating}</p>}
                 </div>
 
                 {/* Customer Full Name */}
@@ -465,8 +440,9 @@ export default function CustomerReviews() {
                     onChange={(e) => setName(e.target.value)}
                     placeholder="e.g. Ramesh Kalita"
                     className={`form-input ${formErrors.name ? 'input-error' : ''}`}
+                    aria-invalid={formErrors.name ? 'true' : 'false'}
                   />
-                  {formErrors.name && <p className="form-error">{formErrors.name}</p>}
+                  {formErrors.name && <p className="form-error" role="alert">{formErrors.name}</p>}
                 </div>
 
                 {/* Service Tag */}
@@ -478,7 +454,7 @@ export default function CustomerReviews() {
                     id="review-service"
                     value={service}
                     onChange={(e) => setService(e.target.value)}
-                    className="form-input"
+                    className="form-select"
                   >
                     {servicesOptions.map((opt) => (
                       <option key={opt} value={opt}>{opt}</option>
@@ -490,7 +466,7 @@ export default function CustomerReviews() {
                 <div className="form-group">
                   <div className="label-counter-row">
                     <label htmlFor="review-comment" className="form-label font-semibold">
-                      {t('reviews.experienceLabel', {}, 'Your Review / Experience')} <span className="text-red">*</span>
+                      {t('reviews.experienceLabel', {}, 'Your Review')} <span className="text-red">*</span>
                     </label>
                     <span className="char-counter">{comment.length}/1000</span>
                   </div>
@@ -498,14 +474,14 @@ export default function CustomerReviews() {
                     id="review-comment"
                     required
                     rows={4}
-                    minLength={10}
                     maxLength={1000}
                     value={comment}
                     onChange={(e) => setComment(e.target.value)}
-                    placeholder="Tell us about the installation quality, mileage results, engine tuning, or customer service..."
+                    placeholder="Share details about your visit, installation work, or servicing..."
                     className={`form-input ${formErrors.comment ? 'input-error' : ''}`}
+                    aria-invalid={formErrors.comment ? 'true' : 'false'}
                   />
-                  {formErrors.comment && <p className="form-error">{formErrors.comment}</p>}
+                  {formErrors.comment && <p className="form-error" role="alert">{formErrors.comment}</p>}
                 </div>
 
                 {/* Honeypot field for anti-spam (hidden from real users) */}
@@ -524,7 +500,11 @@ export default function CustomerReviews() {
                 <div className="privacy-disclosure-note">
                   <ShieldCheck size={14} className="text-yellow mr-1 flex-shrink-0" />
                   <span>
-                    {t('reviews.privacyConsent', {}, 'Your review and name will appear publicly once approved. Contact details are never requested or published.')}
+                    {t(
+                      'reviews.privacyConsent',
+                      {},
+                      'Notice: Reviews saved here are stored only in your browser local storage and are not sent to Maa Kamakhya Auto Gas. Reviews should be submitted by individuals aged 18 or older; contact details are never requested.'
+                    )}
                   </span>
                 </div>
 
@@ -542,100 +522,11 @@ export default function CustomerReviews() {
                     className="btn btn-primary btn-md"
                   >
                     <Send size={16} className="mr-2" />
-                    <span>{isSubmitting ? t('common.loading', {}, 'Submitting...') : t('reviews.submitReview', {}, 'Submit Review')}</span>
+                    <span>{isSubmitting ? t('common.loading', {}, 'Saving...') : t('reviews.submitReview', {}, 'Save Review Locally')}</span>
                   </button>
                 </div>
               </form>
             )}
-          </div>
-        </div>
-      )}
-
-      {/* Owner Moderation Console Modal */}
-      {isModerationOpen && (
-        <div 
-          className="modal-backdrop moderation-modal-backdrop"
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="moderation-title"
-          onClick={(e) => {
-            if (e.target === e.currentTarget) setIsModerationOpen(false);
-          }}
-        >
-          <div className="modal-container moderation-modal-card">
-            <div className="modal-header">
-              <div>
-                <h3 id="moderation-title" className="modal-title flex items-center">
-                  <ShieldCheck size={20} className="text-yellow mr-2" />
-                  <span>Review Moderation Queue</span>
-                </h3>
-                <p className="modal-subtitle">
-                  Pending customer reviews requiring owner approval before public display.
-                </p>
-              </div>
-              <button
-                type="button"
-                className="modal-close-btn"
-                onClick={() => setIsModerationOpen(false)}
-                aria-label="Close moderation"
-              >
-                <X size={20} />
-              </button>
-            </div>
-
-            <div className="modal-body moderation-body">
-              {pendingReviews.length === 0 ? (
-                <div className="moderation-empty-note">
-                  <CheckCircle2 size={32} className="text-green mb-2" />
-                  <p className="font-semibold">All customer reviews are up to date.</p>
-                  <span className="text-xs text-muted">No pending reviews in the queue.</span>
-                </div>
-              ) : (
-                <div className="pending-reviews-list">
-                  {pendingReviews.map((item) => (
-                    <div key={item.id} className="pending-review-item">
-                      <div className="pending-item-header">
-                        <div>
-                          <strong className="text-white block">{item.name}</strong>
-                          <span className="text-xs text-muted">{item.service}</span>
-                        </div>
-                        <span className="pending-stars-pill">{item.rating} ★</span>
-                      </div>
-                      <p className="pending-comment">{item.comment}</p>
-                      <div className="pending-actions">
-                        <button
-                          type="button"
-                          onClick={() => handleApprove(item.id)}
-                          className="btn-approve"
-                        >
-                          Approve Review
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleReject(item.id)}
-                          className="btn-reject"
-                        >
-                          Reject
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            <div className="modal-footer">
-              <span className="text-xs text-muted">
-                Approved reviews automatically update total count and rating average.
-              </span>
-              <button
-                type="button"
-                onClick={() => setIsModerationOpen(false)}
-                className="btn btn-secondary btn-sm"
-              >
-                Close Console
-              </button>
-            </div>
           </div>
         </div>
       )}

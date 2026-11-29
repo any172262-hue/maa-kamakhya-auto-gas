@@ -78,13 +78,20 @@ export function runReviewsUnitTests() {
   });
   assert(shortName.isValid === false, 'Rejects name shorter than 2 characters');
 
-  // Rejects short comment
+  // Accepts brief non-empty comments (any text, not restricted to >= 10 chars) and rejects blank comments
   const shortComment = validateReviewInput({
     name: 'Anup Baruah',
     rating: 5,
     comment: 'Good'
   });
-  assert(shortComment.isValid === false, 'Rejects comment shorter than 10 characters');
+  assert(shortComment.isValid === true, 'Accepts brief non-empty review comments');
+
+  const emptyComment = validateReviewInput({
+    name: 'Anup Baruah',
+    rating: 5,
+    comment: '   '
+  });
+  assert(emptyComment.isValid === false, 'Rejects blank whitespace-only comment');
 
   // 6. Spam protection: Honeypot field
   const spamSubmission = validateReviewInput({

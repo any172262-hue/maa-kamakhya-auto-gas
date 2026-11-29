@@ -149,7 +149,7 @@ export default function Services({ onSelectService, onNavigate }) {
               </div>
             </div>
 
-            <div className="service-pills-grid" role="list" aria-label="Service and parts directory">
+            <div className="service-pills-grid" role="group" aria-label="Service and parts directory">
               {verifiedServiceTags.map((tag) => {
                 const isSelected = selectedTag === tag.name;
                 return (
@@ -177,7 +177,10 @@ export default function Services({ onSelectService, onNavigate }) {
                 <a
                   href="#contact"
                   className="btn btn-accent btn-sm"
-                  onClick={() => onSelectService && onSelectService(`Enquiry for: ${selectedTag}`)}
+                  onClick={(e) => {
+                    e.preventDefault();
+                    if (onSelectService) onSelectService(`Enquiry for: ${selectedTag}`);
+                  }}
                 >
                   Go to Enquiry Form
                 </a>

@@ -55,7 +55,7 @@ export default function Footer({ onNavigateLegal }) {
 
           {/* Quick Navigation Links */}
           <div className="footer-col">
-            <h4 className="footer-heading">{t('footer.quickLinks', {}, 'Quick Links')}</h4>
+            <h2 className="footer-heading">{t('footer.quickLinks', {}, 'Quick Links')}</h2>
             <ul className="footer-links-list">
               {navLinks.map((link) => (
                 <li key={link.name}>
@@ -97,7 +97,7 @@ export default function Footer({ onNavigateLegal }) {
 
           {/* Dedicated Auto Gas Services Column */}
           <div className="footer-col">
-            <h4 className="footer-heading">Auto Gas Services</h4>
+            <h2 className="footer-heading">Auto Gas Services</h2>
             <ul className="footer-links-list">
               <li>
                 <a 
@@ -176,7 +176,7 @@ export default function Footer({ onNavigateLegal }) {
 
           {/* Contact Details */}
           <div className="footer-col">
-            <h4 className="footer-heading">{t('nav.contact', {}, 'Contact Us')}</h4>
+            <h2 className="footer-heading">{t('nav.contact', {}, 'Contact Us')}</h2>
             <ul className="footer-contact-list">
               <li className="footer-contact-item">
                 <MapPin size={20} className="text-yellow footer-icon" />
@@ -216,7 +216,7 @@ export default function Footer({ onNavigateLegal }) {
 
           {/* Services & Regional Support */}
           <div className="footer-col">
-            <h4 className="footer-heading">{t('footer.acceptedPayments', {}, 'Services')}</h4>
+            <h2 className="footer-heading">{t('footer.acceptedPayments', {}, 'Services')}</h2>
             <p className="footer-muted-text">
               {t('footer.paymentDesc', {}, 'CNG & LPG automotive solutions and auto gas filling station in Guwahati:')}
             </p>
@@ -229,7 +229,7 @@ export default function Footer({ onNavigateLegal }) {
               <span className="payment-mini-tag">Maintenance</span>
             </div>
 
-            <h4 className="footer-heading footer-subheading-spacing">{t('footer.regionalSupport', {}, 'Regional Support')}</h4>
+            <h2 className="footer-heading footer-subheading-spacing">{t('footer.regionalSupport', {}, 'Regional Support')}</h2>
             <div className="footer-lang-tags">
               <span className="lang-tag">English</span>
               <span className="lang-tag">हिन्दी (Hindi)</span>

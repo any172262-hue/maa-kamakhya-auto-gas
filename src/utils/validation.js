@@ -7,7 +7,7 @@ export const VALIDATION_LIMITS = {
   REVIEW_NAME_MAX: 50,
   VEHICLE_MODEL_MAX: 80,
   MESSAGE_MAX: 500,
-  REVIEW_COMMENT_MIN: 10,
+  REVIEW_COMMENT_MIN: 1,
   REVIEW_COMMENT_MAX: 1000,
   UTM_MAX: 60,
   MAX_STORED_REVIEWS: 50,
@@ -147,14 +147,14 @@ export function validateContactField(name, value, translator) {
 
     case 'ageConfirmed': {
       if (value !== true) {
-        return 'Please confirm the age requirement before continuing.';
+        return t('contact.errAgeRequired', {}, 'Please confirm the age requirement before continuing.');
       }
       return '';
     }
 
     case 'termsAccepted': {
       if (value !== true) {
-        return 'Please accept the Terms & Conditions and Privacy Policy to continue.';
+        return t('contact.errTermsRequired', {}, 'Please accept the Terms & Conditions and Privacy Policy to continue.');
       }
       return '';
     }

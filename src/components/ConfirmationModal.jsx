@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Edit3, MessageCircle, X, FileText, Copy, Check, AlertCircle } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 import { buildWhatsAppMessage, buildWhatsAppUrl } from '../utils/whatsapp';
 import { copyTextToClipboard } from '../utils/clipboard';
 import Button from './Button';
@@ -22,25 +23,23 @@ export default function ConfirmationModal({
   const [modalClipboardError, setModalClipboardError] = useState(false);
   const [earlyReleaseNotice, setEarlyReleaseNotice] = useState(false);
 
+  useFocusTrap(isOpen, modalRef, {
+    onClose: () => {
+      if (!isSubmitting) onCancel();
+    },
+    restoreFocus: true
+  });
+
   useEffect(() => {
     if (isOpen) {
       setEarlyReleaseNotice(false);
       document.body.style.overflow = 'hidden';
-      const handleKeyDown = (e) => {
-        if (e.key === 'Escape') {
-          e.preventDefault();
-          if (!isSubmitting) onCancel();
-        }
-      };
-      window.addEventListener('keydown', handleKeyDown);
       return () => {
         document.body.style.overflow = '';
-        window.removeEventListener('keydown', handleKeyDown);
       };
-    } else {
-      document.body.style.overflow = '';
     }
-  }, [isOpen, onCancel, isSubmitting]);
+    document.body.style.overflow = '';
+  }, [isOpen]);
 
   if (!isOpen || !formData) return null;
 
@@ -207,7 +206,7 @@ export default function ConfirmationModal({
             icon={Edit3}
             disabled={isSubmitting}
           >
-            Edit Details
+            {t('modal.editDetails', {}, 'Edit Details')}
           </Button>
 
           <Button
@@ -227,7 +226,7 @@ export default function ConfirmationModal({
 
         {earlyReleaseNotice && (
           <p className="hold-early-release-msg" role="status">
-            Cancellation stopped. Your enquiry is still open.
+            {t('modal.earlyRelease', {}, 'Cancellation stopped. Your enquiry is still open.')}
           </p>
         )}
       </div>

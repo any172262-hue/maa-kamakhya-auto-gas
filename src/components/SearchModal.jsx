@@ -2,14 +2,22 @@ import React, { useState, useEffect, useRef } from 'react';
 import { Search, X, CornerDownLeft, Sparkles, Wrench, Shield, MapPin } from 'lucide-react';
 import { searchWebsite } from '../data/searchIndex';
 import { useLanguage } from '../context/LanguageContext';
+import { useFocusTrap } from '../hooks/useFocusTrap';
 
 export default function SearchModal({ isOpen, onClose, onSelectResult }) {
   const { t } = useLanguage();
   const [query, setQuery] = useState('');
   const [results, setResults] = useState([]);
   const [selectedIndex, setSelectedIndex] = useState(0);
+  const modalContainerRef = useRef(null);
   const inputRef = useRef(null);
   const resultsContainerRef = useRef(null);
+
+  useFocusTrap(isOpen, modalContainerRef, {
+    onClose,
+    initialFocusRef: inputRef,
+    restoreFocus: true
+  });
 
   useEffect(() => {
     if (isOpen) {
@@ -17,9 +25,6 @@ export default function SearchModal({ isOpen, onClose, onSelectResult }) {
       setResults([]);
       setSelectedIndex(0);
       document.body.style.overflow = 'hidden';
-      setTimeout(() => {
-        if (inputRef.current) inputRef.current.focus();
-      }, 50);
     } else {
       document.body.style.overflow = '';
     }
@@ -96,7 +101,7 @@ export default function SearchModal({ isOpen, onClose, onSelectResult }) {
       aria-modal="true"
       aria-label={t('search.title', {}, 'Website Search Dialog')}
     >
-      <div className="search-modal-container card-navy">
+      <div className="search-modal-container card-navy" ref={modalContainerRef}>
         {/* Search Input Bar */}
         <div className="search-input-header">
           <Search size={20} className="search-icon-decor text-yellow" />

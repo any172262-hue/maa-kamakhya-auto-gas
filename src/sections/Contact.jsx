@@ -159,13 +159,8 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
     }
 
     setFormSubmitError(false);
-    setIsSubmitting(true);
     setCancelledNotice(false);
-    // Brief deliberate state to prevent double click, then open confirmation modal
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsModalOpen(true);
-    }, 150);
+    setIsModalOpen(true);
   };
 
   const handleCopyMessage = async (textToCopy) => {
@@ -483,7 +478,11 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
                   } ${ageConfirmed ? 'terms-consent-accepted' : ''}`}
                 >
                   <p className="field-hint-text" style={{ marginBottom: '0.55rem' }}>
-                    Enquiries should be submitted by individuals aged 18 or older. If you are under 18, please ask your parent or legal guardian to submit the enquiry using their own contact information.
+                    {t(
+                      'contact.ageNotice',
+                      {},
+                      'Enquiries should be submitted by individuals aged 18 or older. If you are under 18, please ask your parent or legal guardian to submit the enquiry using their own contact information.'
+                    )}
                   </p>
                   <div className="terms-checkbox-row">
                     <input
@@ -498,14 +497,18 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
                       aria-describedby={areRequiredFieldsValid && !ageConfirmed ? 'age-helper-msg' : undefined}
                     />
                     <label htmlFor="age-confirm-checkbox" className="terms-checkbox-text">
-                      I confirm that I am 18 years or older. If I am under 18, my parent or legal guardian will submit this enquiry.
+                      {t(
+                        'contact.ageCheckbox',
+                        {},
+                        'I confirm that I am 18 years or older. If I am under 18, my parent or legal guardian will submit this enquiry.'
+                      )}
                     </label>
                   </div>
 
                   {areRequiredFieldsValid && !ageConfirmed && (
                     <p id="age-helper-msg" className="terms-helper-msg" role="status">
                       <AlertCircle size={14} className="flex-shrink-0" />
-                      <span>Please confirm the age requirement before continuing.</span>
+                      <span>{t('contact.errAgeRequired', {}, 'Please confirm the age requirement before continuing.')}</span>
                     </p>
                   )}
 
@@ -536,21 +539,21 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
                       aria-describedby={areRequiredFieldsValid && !termsAccepted ? 'terms-helper-msg' : undefined}
                     />
                     <label htmlFor="terms-checkbox" className="terms-checkbox-text">
-                      I have read and agree to the{' '}
+                      {t('contact.termsPrefix', {}, 'I have read and agree to the')}{' '}
                       <a
                         href="#terms-conditions"
                         className="terms-legal-link"
                         onClick={(e) => handleLegalLinkClick(e, 'terms')}
                       >
-                        Terms &amp; Conditions
+                        {t('contact.termsLink', {}, 'Terms & Conditions')}
                       </a>{' '}
-                      and{' '}
+                      {t('contact.termsAnd', {}, 'and')}{' '}
                       <a
                         href="#privacy-policy"
                         className="terms-legal-link"
                         onClick={(e) => handleLegalLinkClick(e, 'privacy')}
                       >
-                        Privacy Policy
+                        {t('contact.privacyLink', {}, 'Privacy Policy')}
                       </a>
                       .
                     </label>
@@ -559,7 +562,7 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
                   {areRequiredFieldsValid && !termsAccepted && (
                     <p id="terms-helper-msg" className="terms-helper-msg" role="status">
                       <AlertCircle size={14} className="flex-shrink-0" />
-                      <span>Please accept the Terms &amp; Conditions and Privacy Policy to continue.</span>
+                      <span>{t('contact.errTermsRequired', {}, 'Please accept the Terms & Conditions and Privacy Policy to continue.')}</span>
                     </p>
                   )}
 
@@ -589,7 +592,7 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
                 {formSubmitError && !isFormReady && (
                   <div className="enquiry-cancelled-banner animate-fade-in" role="alert">
                     <AlertCircle size={18} className="enquiry-cancelled-icon flex-shrink-0" />
-                    <span>Please check the highlighted fields and try again.</span>
+                    <span>{t('contact.errFormCheck', {}, 'Please check the highlighted fields and try again.')}</span>
                   </div>
                 )}
 
@@ -597,7 +600,7 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
                 {cancelledNotice && (
                   <div className="enquiry-cancelled-banner animate-fade-in" role="status">
                     <Info size={18} className="enquiry-cancelled-icon flex-shrink-0" />
-                    <span>Your review has been cancelled. Your information is still saved in the form.</span>
+                    <span>{t('contact.reviewCancelled', {}, 'Your review has been cancelled. Your information is still saved in the form.')}</span>
                   </div>
                 )}
 
@@ -611,12 +614,14 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
                         <CheckCircle size={20} className="text-yellow flex-shrink-0" />
                       )}
                       <h4 className="handoff-title">
-                        {whatsappOpenError ? "WhatsApp couldn't be opened" : 'Your WhatsApp Message Is Ready'}
+                        {whatsappOpenError
+                          ? t('contact.whatsappErrorTitle', {}, "WhatsApp couldn't be opened")
+                          : t('contact.whatsappReadyTitle', {}, 'Your WhatsApp Message Is Ready')}
                       </h4>
                     </div>
                     <p className="handoff-body">
                       {whatsappOpenError
-                        ? "WhatsApp couldn't be opened. Please try again or contact us directly."
+                        ? t('contact.whatsappErrorBody', {}, "WhatsApp couldn't be opened. Please try again or contact us directly.")
                         : <>Your enquiry details have been prepared. Please tap <strong>Send</strong> in WhatsApp to message <strong>Maa Kamakhya Auto Gas</strong>.</>
                       }
                     </p>
@@ -645,7 +650,7 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
                           className="btn btn-whatsapp btn-sm"
                         >
                           <RefreshCw size={14} />
-                          <span>Open WhatsApp Again</span>
+                          <span>{t('contact.openAgain', {}, 'Open WhatsApp Again')}</span>
                         </a>
                       )}
 
@@ -658,7 +663,7 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
                           title="Open WhatsApp Web in desktop browser"
                         >
                           <Globe size={14} />
-                          <span>Open WhatsApp Web</span>
+                          <span>{t('contact.openWeb', {}, 'Open WhatsApp Web')}</span>
                         </a>
                       )}
 
@@ -670,7 +675,7 @@ export default function Contact({ prefilledQuestion = "", onNavigate }) {
                           title="Copy message to clipboard"
                         >
                           {copiedMessage ? <Check size={14} className="text-success" /> : <Copy size={14} />}
-                          <span>{copiedMessage ? 'Copied!' : 'Copy Message'}</span>
+                          <span>{copiedMessage ? t('contact.copied', {}, 'Copied!') : t('contact.copyMessage', {}, 'Copy Message')}</span>
                         </button>
                       )}
 

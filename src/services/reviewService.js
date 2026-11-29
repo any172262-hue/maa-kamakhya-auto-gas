@@ -128,12 +128,12 @@ export function validateReviewInput(input) {
     errors.rating = 'Please select a star rating between 1 and 5.';
   }
 
-  // Comment validation: 10-1000 characters
+  // Comment validation: 1-1000 characters (allow brief feedback like "Good" or "Ok")
   const trimmedComment = typeof comment === 'string' ? comment.trim() : '';
   if (!trimmedComment) {
     errors.comment = 'Please share your experience.';
   } else if (trimmedComment.length < VALIDATION_LIMITS.REVIEW_COMMENT_MIN) {
-    errors.comment = 'Your review must be at least 10 characters long.';
+    errors.comment = 'Please share your experience.';
   } else if (trimmedComment.length > VALIDATION_LIMITS.REVIEW_COMMENT_MAX) {
     errors.comment = 'Your review cannot exceed 1000 characters.';
   }
@@ -293,88 +293,45 @@ export function submitReview(payload) {
 
   return {
     success: true,
-    message: 'Thank you for sharing your experience! Your review has been submitted for moderation and will appear publicly once verified by our workshop team.',
+    isLocalOnly: true,
+    message:
+      'Thank you. Because this website does not yet use a shared backend review server, your review was saved locally in this browser only and has not been sent to Maa Kamakhya Auto Gas. To leave a public review that reaches our team, please review us on Google Maps.',
     review: newReview
   };
 }
 
 /**
- * Approves a pending review for public display.
+ * Moderation actions require an authenticated server-side admin API.
+ * Disabled in static client builds to prevent unauthenticated client tampering.
  */
-export function approveReview(reviewId) {
-  if (typeof reviewId !== 'string' || !reviewId.trim()) {
-    return { success: false, error: 'Invalid review reference.' };
-  }
-  try {
-    if (typeof localStorage === 'undefined') {
-      return { success: false, error: 'Browser storage is unavailable.' };
-    }
-    const pending = getPendingReviews();
-    const index = pending.findIndex((r) => r.id === reviewId);
-
-    if (index === -1) return { success: false, error: 'Review not found.' };
-
-    const [approvedItem] = pending.splice(index, 1);
-    approvedItem.status = 'approved';
-    approvedItem.isVerified = true;
-
-    const approved = getApprovedReviews();
-    approved.unshift(approvedItem);
-    const boundedApproved = approved.slice(0, VALIDATION_LIMITS.MAX_STORED_REVIEWS);
-
-    localStorage.setItem(STORAGE_KEY_PENDING, JSON.stringify(pending));
-    localStorage.setItem(STORAGE_KEY_APPROVED, JSON.stringify(boundedApproved));
-
-    return {
-      success: true,
-      approvedReviews: boundedApproved,
-      summary: calculateRatingSummary(boundedApproved)
-    };
-  } catch {
-    return { success: false, error: 'Unable to update review storage.' };
-  }
+export function approveReview() {
+  return {
+    success: false,
+    isAuthRequired: true,
+    error: 'Review moderation is disabled in the static website and requires an authenticated backend.'
+  };
 }
 
 /**
- * Rejects/dismisses a pending review.
+ * Rejection actions require an authenticated server-side admin API.
+ * Disabled in static client builds to prevent unauthenticated client tampering.
  */
-export function rejectReview(reviewId) {
-  if (typeof reviewId !== 'string' || !reviewId.trim()) {
-    return { success: false, error: 'Invalid review reference.' };
-  }
-  try {
-    if (typeof localStorage === 'undefined') {
-      return { success: false, error: 'Browser storage is unavailable.' };
-    }
-    const pending = getPendingReviews();
-    const filtered = pending.filter((r) => r.id !== reviewId);
-    localStorage.setItem(STORAGE_KEY_PENDING, JSON.stringify(filtered));
-    return { success: true, pendingReviews: filtered };
-  } catch {
-    return { success: false, error: 'Unable to update review storage.' };
-  }
+export function rejectReview() {
+  return {
+    success: false,
+    isAuthRequired: true,
+    error: 'Review moderation is disabled in the static website and requires an authenticated backend.'
+  };
 }
 
 /**
- * Deletes an existing approved review.
+ * Deletion actions require an authenticated server-side admin API.
+ * Disabled in static client builds to prevent unauthenticated client tampering.
  */
-export function deleteApprovedReview(reviewId) {
-  if (typeof reviewId !== 'string' || !reviewId.trim()) {
-    return { success: false, error: 'Invalid review reference.' };
-  }
-  try {
-    if (typeof localStorage === 'undefined') {
-      return { success: false, error: 'Browser storage is unavailable.' };
-    }
-    const approved = getApprovedReviews();
-    const filtered = approved.filter((r) => r.id !== reviewId);
-    localStorage.setItem(STORAGE_KEY_APPROVED, JSON.stringify(filtered));
-    return {
-      success: true,
-      approvedReviews: filtered,
-      summary: calculateRatingSummary(filtered)
-    };
-  } catch {
-    return { success: false, error: 'Unable to update review storage.' };
-  }
+export function deleteApprovedReview() {
+  return {
+    success: false,
+    isAuthRequired: true,
+    error: 'Review moderation is disabled in the static website and requires an authenticated backend.'
+  };
 }

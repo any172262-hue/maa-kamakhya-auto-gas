@@ -18,7 +18,8 @@ export const en = {
     perYear: "/year",
     loading: "Loading...",
     reset: "Reset Defaults",
-    close: "Close"
+    close: "Close",
+    cancel: "Cancel"
   },
   nav: {
     home: "Home",
@@ -257,7 +258,24 @@ export const en = {
     errPhoneRequired: "Please enter your mobile number.",
     errPhoneInvalid: "Please enter a valid mobile number.",
     errServiceRequired: "Please select a service.",
-    optionOthers: "Other Enquiry"
+    optionOthers: "Other Enquiry",
+    ageNotice: "Enquiries should be submitted by individuals aged 18 or older. If you are under 18, please ask your parent or legal guardian to submit the enquiry using their own contact information.",
+    ageCheckbox: "I confirm that I am 18 years or older. If I am under 18, my parent or legal guardian will submit this enquiry.",
+    errAgeRequired: "Please confirm the age requirement before continuing.",
+    termsPrefix: "I have read and agree to the",
+    termsLink: "Terms & Conditions",
+    termsAnd: "and",
+    privacyLink: "Privacy Policy",
+    errTermsRequired: "Please accept the Terms & Conditions and Privacy Policy to continue.",
+    errFormCheck: "Please check the highlighted fields and try again.",
+    reviewCancelled: "Your review has been cancelled. Your information is still saved in the form.",
+    whatsappReadyTitle: "Your WhatsApp Message Is Ready",
+    whatsappErrorTitle: "WhatsApp couldn't be opened",
+    whatsappErrorBody: "WhatsApp couldn't be opened. Please try again or contact us directly.",
+    openAgain: "Open WhatsApp Again",
+    openWeb: "Open WhatsApp Web",
+    copyMessage: "Copy Message",
+    copied: "Copied!"
   },
   modal: {
     title: "Review Your Enquiry",
@@ -272,7 +290,9 @@ export const en = {
     holdToCancel: "Cancel",
     cancelling: "Keep holding to cancel...",
     cancelled: "Cancelled",
-    sendWhatsApp: "Confirm & Continue to WhatsApp"
+    sendWhatsApp: "Confirm & Continue to WhatsApp",
+    editDetails: "Edit Details",
+    earlyRelease: "Cancellation stopped. Your enquiry is still open."
   },
   search: {
     title: "Search Our Website",
@@ -315,21 +335,21 @@ export const en = {
     titleHighlight: "Reviews.",
     description: "Honest feedback from car owners who visited our NH 37 Garchuk workshop.",
     emptyTitle: "Be the first to share your experience with Maa Kamakhya Auto Gas.",
-    emptyDesc: "We do not publish fake ratings or invented reviews. Every customer review submitted here is checked by our team before appearing on the page.",
+    emptyDesc: "We do not publish fake ratings or invented reviews. Because this static site does not use a shared database, reviews entered here stay saved in your browser only; to post a public review that reaches our team, please leave one on Google Maps.",
     writeReview: "Write a Review",
     googleReview: "Review on Google Maps",
     basedOn: "Based on {count} customer review(s)",
     verifiedCustomer: "Customer Review",
     modalTitle: "Share Your Feedback",
-    modalSubtitle: "Your review helps other car owners in Guwahati know what to expect.",
+    modalSubtitle: "Reviews should be submitted by individuals aged 18 or older.",
     yourRating: "Your Rating",
     nameLabel: "Your Name",
     serviceLabel: "Service Received",
     experienceLabel: "Your Review",
-    privacyConsent: "Only your name and review will appear on the page once approved. We never ask for or publish your contact details.",
-    successTitle: "Thank You for Your Review",
-    moderationNote: "To keep feedback genuine and prevent spam, our workshop team checks new reviews before they appear on the site.",
-    submitReview: "Submit Review"
+    privacyConsent: "Notice: Reviews saved here are stored only in your browser local storage and are not sent to Maa Kamakhya Auto Gas. Reviews should be submitted by individuals aged 18 or older; contact details are never requested.",
+    successTitle: "Saved Locally in Your Browser",
+    moderationNote: "This static site does not transmit reviews to a server. To leave feedback directly for our team, please review us on Google Maps.",
+    submitReview: "Save Review Locally"
   },
   legal: {
     backToHome: "Go Back",

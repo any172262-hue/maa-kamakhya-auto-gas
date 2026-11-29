@@ -131,7 +131,7 @@ export default function WorkshopLocationMap() {
                     <Logo height={48} className="showcase-brand-logo" />
                   </div>
                   <div className="showcase-brand-details">
-                    <h4 className="showcase-brand-title text-white font-bold">{siteConfig.name}</h4>
+                    <h3 className="showcase-brand-title text-white font-bold">{siteConfig.name}</h3>
                     <p className="showcase-brand-address text-xs text-muted">
                       {siteConfig.address}
                     </p>
@@ -157,7 +157,7 @@ export default function WorkshopLocationMap() {
             <RevealAnimation delay={3}>
               <div className="location-routes-card card-navy">
                 <div className="routes-card-header">
-                  <h4 className="routes-title">Guwahati Highway Route Landmarks</h4>
+                  <h3 className="routes-title">Guwahati Highway Route Landmarks</h3>
                 </div>
 
                 <div className="routes-list">
