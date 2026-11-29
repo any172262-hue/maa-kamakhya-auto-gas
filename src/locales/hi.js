@@ -345,7 +345,7 @@ export const hi = {
     yourRating: "आपकी रेटिंग",
     nameLabel: "आपका नाम",
     serviceLabel: "प्राप्त सेवा",
-    customServiceOption: "अन्य (कस्टम सेवा दर्ज करें)",
+    customServiceOption: "अन्य सेवा",
     customServiceLabel: "प्राप्त सेवा लिखें",
     customServicePlaceholder: "उदा. सीएनजी फिलिंग, वॉल्व जांच, ट्यूनिंग...",
     customServiceError: "कृपया प्राप्त की गई सेवा दर्ज करें।",

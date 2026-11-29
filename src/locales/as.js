@@ -345,7 +345,7 @@ export const as = {
     yourRating: "আপোনাৰ ৰেটিং",
     nameLabel: "আপোনাৰ নাম",
     serviceLabel: "গ্ৰহণ কৰা সেৱা",
-    customServiceOption: "অন্যান্য (নিজৰ সেৱা লিখক)",
+    customServiceOption: "অন্যান্য সেৱা",
     customServiceLabel: "গ্ৰহণ কৰা সেৱা উল্লেখ কৰক",
     customServicePlaceholder: "যেনে: চিএনজি ভৰোৱা, ভালভ পৰীক্ষা, টিউনিং...",
     customServiceError: "অনুগ্ৰহ কৰি আপুনি গ্ৰহণ কৰা সেৱা লিখক।",

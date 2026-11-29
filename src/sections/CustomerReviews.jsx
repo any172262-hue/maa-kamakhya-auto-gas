@@ -479,7 +479,7 @@ export default function CustomerReviews() {
                       <option key={opt} value={opt}>{opt}</option>
                     ))}
                     <option value="__custom__">
-                      {t('reviews.customServiceOption', {}, 'Other (Enter custom service)')}
+                      {t('reviews.customServiceOption', {}, 'Other Service')}
                     </option>
                   </select>
 

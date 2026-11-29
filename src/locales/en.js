@@ -345,7 +345,7 @@ export const en = {
     yourRating: "Your Rating",
     nameLabel: "Your Name",
     serviceLabel: "Service Received",
-    customServiceOption: "Other (Enter custom service)",
+    customServiceOption: "Other Service",
     customServiceLabel: "Specify Service Received",
     customServicePlaceholder: "e.g. CNG Refilling, Valve Check, Tuning...",
     customServiceError: "Please enter the service you received.",
